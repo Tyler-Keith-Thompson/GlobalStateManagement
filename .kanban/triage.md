@@ -88,9 +88,13 @@ that any Swift platform can use, with framework support added as separate module
   `EnvironmentValues` so `@Environment` reads it (every key would need a SwiftUI `EnvironmentKey`
   of its own, and a write to a container wouldn't redraw an `@Environment` reader), and offering
   both (two ways to read one value).
+- D10. A view hierarchy uses the containers code gives it: `.globalStateContainer(_:)` puts a
+  container the caller made (often a child, `GlobalStateContainer(parent:)`) in the environment,
+  and the nearest one wins. Views never create containers on their own. Rejected: a modifier that
+  makes a child container implicitly for each override (its lifetime would follow SwiftUI's view
+  identity, so values could reset on a redraw, and code outside the view couldn't reach it).
 
 ## Open questions
-- How does a SwiftUI view hierarchy map onto nested containers: does each `.environment`-style override in a view create a child container?
 - On which thread or executor do SwiftUI redraws and other observers get notified, given the core avoids actors and SwiftUI is main-actor?
 - Are framework modules beyond SwiftUI wanted (UIKit, AppKit, a server framework), and which first?
 - Is persistence of values (UserDefaults, files) in scope, or only in-memory state?
