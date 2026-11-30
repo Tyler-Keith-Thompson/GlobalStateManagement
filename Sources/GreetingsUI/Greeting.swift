@@ -1,3 +1,6 @@
+// GreetingCard's model sits beside it so the example view module stands alone. SwiftUI is on Apple
+// platforms alone; on Linux this module builds empty, so the package still does.
+#if canImport(SwiftUI)
 /// A greeting, composed from a name and the modifiers applied to it.
 ///
 /// A `Greeting` is a value: every modifier returns a new greeting and leaves the receiver as it
@@ -75,3 +78,4 @@ public struct Greeting: Hashable, Sendable {
 public struct EmptyName: Error, Hashable, Sendable {
     public init() {}
 }
+#endif

@@ -27,7 +27,7 @@ Then add a product to your target, either the umbrella or individual modules:
 .target(name: "MyApp", dependencies: [
     .product(name: "GlobalStateManagement", package: "GlobalStateManagement"),
     // or, for example:
-    // .product(name: "Greetings", package: "GlobalStateManagement"),
+    // .product(name: "GlobalState", package: "GlobalStateManagement"),
 ]),
 ```
 
@@ -38,15 +38,23 @@ Every example here is a test in `Tests/GlobalStateManagementTests`, so it cannot
 ```swift
 import GlobalStateManagement
 
-let greeting = try Greeting(name: "Ada").formal().punctuated(with: "!")
-print(greeting.text)  // Good day, Ada!
+struct RetryLimitKey: GlobalStateKey {
+    static let defaultValue = 3
+}
+
+extension GlobalStateValues {
+    var retryLimit: Int { self[RetryLimitKey.self] }
+}
+
+let values = GlobalStateValues()
+print(values.retryLimit)  // 3: nobody has set it, so it reads as its default
 ```
 
 ## Modules
 
 | Module | Holds |
 |---|---|
-| `Greetings` | `Greeting`: a greeting composed from a name and modifiers |
+| `GlobalState` | `GlobalStateKey` and `GlobalStateValues`: state declared by key and read by key path |
 | `GreetingsUI` | `GreetingCard`: a SwiftUI view of a greeting, on macOS and iOS |
 
 ## Development

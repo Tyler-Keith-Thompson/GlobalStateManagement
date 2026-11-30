@@ -1,6 +1,5 @@
 // The tests run on the Mac; Linux builds this target empty, without the view-test packages.
 #if os(macOS)
-import Greetings
 import SwiftUI
 import Testing
 import ViewInspector

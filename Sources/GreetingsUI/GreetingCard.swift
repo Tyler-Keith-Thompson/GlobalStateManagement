@@ -1,6 +1,5 @@
 // SwiftUI is on Apple platforms alone; on Linux this module builds empty, so the package still does.
 #if canImport(SwiftUI)
-import Greetings
 import SwiftUI
 
 /// A greeting, with a button that switches it between the casual and the formal register.

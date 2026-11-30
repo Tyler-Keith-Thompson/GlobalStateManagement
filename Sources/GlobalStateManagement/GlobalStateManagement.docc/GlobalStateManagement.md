@@ -12,13 +12,21 @@ imported on its own.
 ```swift
 import GlobalStateManagement
 
-let greeting = try Greeting(name: "Ada").formal().punctuated(with: "!")
-print(greeting.text)  // Good day, Ada!
+struct RetryLimitKey: GlobalStateKey {
+    static let defaultValue = 3
+}
+
+extension GlobalStateValues {
+    var retryLimit: Int { self[RetryLimitKey.self] }
+}
+
+let values = GlobalStateValues()
+print(values.retryLimit)  // 3: nobody has set it, so it reads as its default
 ```
 
 ## Topics
 
 ### Modules
 
-- ``/Greetings``
+- ``/GlobalState``
 - ``/GreetingsUI``

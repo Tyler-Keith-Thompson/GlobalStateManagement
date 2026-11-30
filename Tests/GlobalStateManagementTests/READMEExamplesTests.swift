@@ -3,11 +3,23 @@
 import GlobalStateManagement
 import Testing
 
+struct RetryLimitKey: GlobalStateKey {
+    static let defaultValue = 3
+}
+
+extension GlobalStateValues {
+    var retryLimit: Int { self[RetryLimitKey.self] }
+}
+
 @Suite("README examples")
 struct READMEExamplesTests {
     @Test("Usage")
-    func usage() throws {
-        let greeting = try Greeting(name: "Ada").formal().punctuated(with: "!")
-        #expect(greeting.text == "Good day, Ada!")
+    func usage() {
+        let values = GlobalStateValues()
+        let expected = 3
+
+        let actual = values.retryLimit
+
+        #expect(actual == expected)
     }
 }

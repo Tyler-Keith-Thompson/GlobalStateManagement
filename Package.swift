@@ -26,32 +26,31 @@ let applePlatforms: [Platform] = [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .
 // the type checker.
 let products: [Product] = [
     .library(name: "GlobalStateManagement", targets: ["GlobalStateManagement"]),
-    .library(name: "Greetings", targets: ["Greetings"]),
+    .library(name: "GlobalState", targets: ["GlobalState"]),
     .library(name: "GreetingsUI", targets: ["GreetingsUI"]),
 ]
 
 let dependencies: [Package.Dependency] = [
-    .package(url: "https://github.com/x-sheep/swift-property-based", from: "2.0.1"),
-    .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", .upToNextMinor(from: "0.0.1")),
     .package(url: "https://github.com/nalexn/ViewInspector", .upToNextMinor(from: "0.10.5")),
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.7"),
     .package(url: "https://github.com/pointfreeco/xctest-dynamic-overlay", from: "1.9.0"),
 ]
 
 let targets: [Target] = [
+    // Core
+    .target(name: "GlobalState", exclude: bazelFiles),
     // Example
-    .target(name: "Greetings", exclude: bazelFiles),
-    .target(name: "GreetingsUI", dependencies: ["Greetings"], exclude: bazelFiles),
+    .target(name: "GreetingsUI", exclude: bazelFiles),
 
     // Umbrella: `import GlobalStateManagement` imports every module.
-    .target(name: "GlobalStateManagement", dependencies: ["Greetings", "GreetingsUI"], exclude: bazelFiles),
+    .target(name: "GlobalStateManagement", dependencies: ["GlobalState", "GreetingsUI"], exclude: bazelFiles),
 
     // Shared fixtures (data only) for every test target.
     .target(name: "GlobalStateManagementTestSupport", path: "Tests/GlobalStateManagementTestSupport", exclude: bazelFiles),
 
-    .testTarget(name: "GreetingsTests", dependencies: ["Greetings", "GlobalStateManagementTestSupport", .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], exclude: testExcludes(bazelFiles, wasi: [])),
+    .testTarget(name: "GlobalStateTests", dependencies: ["GlobalState"], exclude: testExcludes(bazelFiles, wasi: [])),
     .testTarget(name: "GlobalStateManagementTests", dependencies: ["GlobalStateManagement"], exclude: testExcludes(bazelFiles, wasi: [])),
-    .testTarget(name: "GreetingsUITests", dependencies: ["GreetingsUI", "Greetings", .product(name: "ViewInspector", package: "viewinspector", condition: .when(platforms: applePlatforms)), .product(name: "SnapshotTesting", package: "swift-snapshot-testing", condition: .when(platforms: applePlatforms)), .product(name: "IssueReportingTestSupport", package: "xctest-dynamic-overlay", condition: .when(platforms: applePlatforms))], exclude: testExcludes(["BUILD.bazel", "__Snapshots__"], wasi: [])),
+    .testTarget(name: "GreetingsUITests", dependencies: ["GreetingsUI", .product(name: "ViewInspector", package: "viewinspector", condition: .when(platforms: applePlatforms)), .product(name: "SnapshotTesting", package: "swift-snapshot-testing", condition: .when(platforms: applePlatforms)), .product(name: "IssueReportingTestSupport", package: "xctest-dynamic-overlay", condition: .when(platforms: applePlatforms))], exclude: testExcludes(["BUILD.bazel", "__Snapshots__"], wasi: [])),
 ]
 
 let package = Package(

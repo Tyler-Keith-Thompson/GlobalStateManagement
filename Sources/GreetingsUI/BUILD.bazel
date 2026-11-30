@@ -8,9 +8,6 @@ swift_library(
     name = "GreetingsUI",
     srcs = glob(["**/*.swift"]),
     module_name = "GreetingsUI",
-    deps = [
-        "//Sources/Greetings",
-    ],
     visibility = ["//visibility:public"],
 )
 
@@ -19,9 +16,6 @@ docc_archive(
     name = "GreetingsUIDocumentation",
     module = ":GreetingsUI",
     catalog = glob(["*.docc/**"], allow_empty = True),
-    deps = [
-        "//Sources/Greetings:GreetingsDocumentation",
-    ],
     tags = ["manual"],
     visibility = ["//visibility:public"],
 )
