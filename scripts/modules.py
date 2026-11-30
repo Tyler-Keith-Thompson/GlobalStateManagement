@@ -241,7 +241,7 @@ EXECUTABLES = [
 # Test targets. SwiftPM rejects a target with no sources, so list a target only once its directory
 # holds tests. (name, dependencies)
 TEST_TARGETS = [
-    ("GlobalStateTests", ["GlobalState"]),
+    ("GlobalStateTests", ["GlobalState", TEST_SUPPORT, "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
     (f"{PROJECT}Tests", [PROJECT]),
     ("GreetingsUITests", ["GreetingsUI", "viewinspector/ViewInspector", "swift-snapshot-testing/SnapshotTesting", "xctest-dynamic-overlay/IssueReportingTestSupport"]),
 ]

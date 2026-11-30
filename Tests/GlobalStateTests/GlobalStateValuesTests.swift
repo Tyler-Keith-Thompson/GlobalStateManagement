@@ -2,9 +2,10 @@
 // be copied into another file and still run. Nothing here is shared but the imports.
 
 import GlobalState
+import GlobalStateManagementTestSupport
 import Testing
 
-@Suite("GlobalStateValues: reading keys nobody has set")
+@Suite("GlobalStateValues: reading and writing keys")
 struct GlobalStateValuesTests {
     @Test("An unset key reads as its defaultValue")
     func unsetKeyReadsDefault() {
@@ -58,6 +59,39 @@ struct GlobalStateValuesTests {
 
         #expect(actual == expected)
     }
+
+    @Test("A written key reads back the written value")
+    func writeThenRead() {
+        var sut = GlobalStateValues()
+        let expected = 5
+
+        sut.retryLimit = expected
+
+        #expect(sut.retryLimit == expected)
+    }
+
+    @Test("Writing one key leaves another of the same Value type at its default")
+    func writeLeavesOthers() {
+        var sut = GlobalStateValues()
+        let expected = 30
+
+        sut.retryLimit = 5
+
+        #expect(sut[TimeoutSecondsKey.self] == expected)
+    }
+
+    @Test("A write to a copy leaves the original alone", .tags(.copyOnWrite))
+    func valueSemantics() {
+        let original = GlobalStateValues()
+        var copy = original
+        let expectedOriginal = 3
+        let expectedCopy = 5
+
+        copy.retryLimit = expectedCopy
+
+        #expect(original.retryLimit == expectedOriginal)
+        #expect(copy.retryLimit == expectedCopy)
+    }
 }
 
 private struct RetryLimitKey: GlobalStateKey {
@@ -77,5 +111,8 @@ private struct FeatureFlagsKey: GlobalStateKey {
 }
 
 extension GlobalStateValues {
-    fileprivate var retryLimit: Int { self[RetryLimitKey.self] }
+    fileprivate var retryLimit: Int {
+        get { self[RetryLimitKey.self] }
+        set { self[RetryLimitKey.self] = newValue }
+    }
 }
