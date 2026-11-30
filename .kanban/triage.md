@@ -72,9 +72,13 @@ that any Swift platform can use, with framework support added as separate module
   `AsyncSequence` per key (each consumer needs its own task and a buffering policy, and it can be
   added on top of callbacks later), and `withObservationTracking` in the core (it fires once per
   registration and says nothing about the new value).
+- D7. Who may write a value is set by the access level of its property on `GlobalStateValues`. A
+  `public internal(set)` property lets every module read the value and only the declaring module
+  write it, and a get-only property makes it read-only. Writing is one plain call
+  (`container.set(\.key, to:)`) and isn't made awkward on purpose. Rejected: a separate writer
+  token or capability type (a second access mechanism beside Swift's own).
 
 ## Open questions
-- Who may write a value: anyone holding the key path, or only the module that declares it (an `internal(set)`-style restriction), and is writing deliberately awkward?
 - Must every stored value be `Sendable`, and how are non-`Sendable` values handled, if at all?
 - In SwiftUI, does the library bridge into SwiftUI's own `EnvironmentValues` (so `@Environment` reads it), offer its own property wrapper, or both?
 - How does a SwiftUI view hierarchy map onto nested containers: does each `.environment`-style override in a view create a child container?
