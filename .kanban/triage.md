@@ -93,8 +93,13 @@ that any Swift platform can use, with framework support added as separate module
   and the nearest one wins. Views never create containers on their own. Rejected: a modifier that
   makes a child container implicitly for each override (its lifetime would follow SwiftUI's view
   identity, so values could reset on a redraw, and code outside the view couldn't reach it).
+- D11. Observers run synchronously on the thread that wrote, outside every lock (GSM-5). The
+  SwiftUI module doesn't hop either: a view's subscription keeps its state behind `Mutex` and tells
+  SwiftUI through a `Sendable` `ObservationRegistrar`, so a write on any thread redraws the view
+  (owner's feedback on GSM-11: "it should be using a mutex. So it shouldn't matter what thread").
+  Rejected: delivering on the main actor or a queue (it adds a hop and an ordering question to
+  every write, and the core has no executor of its own).
 
 ## Open questions
-- On which thread or executor do SwiftUI redraws and other observers get notified, given the core avoids actors and SwiftUI is main-actor?
 - Are framework modules beyond SwiftUI wanted (UIKit, AppKit, a server framework), and which first?
 - Is persistence of values (UserDefaults, files) in scope, or only in-memory state?
