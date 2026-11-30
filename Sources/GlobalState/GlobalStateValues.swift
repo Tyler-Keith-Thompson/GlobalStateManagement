@@ -24,6 +24,9 @@ public struct GlobalStateValues: Sendable {
     // Set only on the empty values `keys(readBy:)` reads through, to learn which keys a key
     // path's property reads.
     private var readKeys: KeyLog?
+    // Set only on the empty values `keyNames(writtenBy:)` writes through, to learn the names of
+    // the keys a key path's property writes.
+    private var writtenKeys: KeyLog?
 
     /// Values in which every key reads as its default.
     public init() {}
@@ -41,7 +44,8 @@ public struct GlobalStateValues: Sendable {
     public subscript<Key: GlobalStateKey>(key: Key.Type) -> Key.Value {
         get {
             let id = ObjectIdentifier(key)
-            readKeys?.record(id)
+            // Optional chaining skips the arguments when nothing records, so a plain read names nothing.
+            readKeys?.record(id, named: String(describing: key))
             for level in [storage] + inherited {
                 // Unwrap the entry before the cast: a missing entry cast to an optional Value would read as nil.
                 if let value = level[id].flatMap({ $0 as? Key.Value }) {
@@ -51,7 +55,9 @@ public struct GlobalStateValues: Sendable {
             return Key.defaultValue
         }
         set {
-            storage[ObjectIdentifier(key)] = newValue
+            let id = ObjectIdentifier(key)
+            writtenKeys?.record(id, named: String(describing: key))
+            storage[id] = newValue
         }
     }
 }
@@ -97,19 +103,35 @@ extension GlobalStateValues {
         _ = probe[keyPath: keyPath]
         return log.ids
     }
+
+    /// The names of the keys a write through `keyPath` lands on, by key: each key type's name.
+    ///
+    /// Costs a write into empty values, so callers ask only when they use the names (a log
+    /// message that the log level lets through).
+    static func keyNames<Value>(writtenBy keyPath: WritableKeyPath<GlobalStateValues, Value>) -> [ObjectIdentifier: String] {
+        var probe = GlobalStateValues()
+        let log = KeyLog()
+        probe.writtenKeys = log
+        probe[keyPath: keyPath] = probe[keyPath: keyPath]
+        return log.names
+    }
 }
 
 // A class so the subscript's getter, which can't mutate the values it reads, can record into it.
 // The Mutex makes it Sendable, as GlobalStateValues is; a probe is read on one thread only.
-/// The keys a read touched, recorded as it runs.
+/// The keys a read or write touched, recorded as it runs, with each key type's name.
 private final class KeyLog: Sendable {
-    private let recorded = Mutex(Set<ObjectIdentifier>())
+    private let recorded = Mutex([ObjectIdentifier: String]())
 
     var ids: Set<ObjectIdentifier> {
+        recorded.withLock { Set($0.keys) }
+    }
+
+    var names: [ObjectIdentifier: String] {
         recorded.withLock { $0 }
     }
 
-    func record(_ id: ObjectIdentifier) {
-        _ = recorded.withLock { $0.insert(id) }
+    func record(_ id: ObjectIdentifier, named name: String) {
+        recorded.withLock { $0[id] = name }
     }
 }

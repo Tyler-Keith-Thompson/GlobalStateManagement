@@ -37,6 +37,8 @@ TEST_SUPPORT = f"{PROJECT}TestSupport"
 # `just modules`, add `swiftpkg_<identity>` (hyphens as underscores) to use_repo in MODULE.bazel,
 # `just resolve`.
 PACKAGES = [
+    # The core's debug logging of writes and removals.
+    ("swift-log", "https://github.com/apple/swift-log", "1.17.2"),
     # Tests only: property checks with shrinking, for Swift Testing.
     ("swift-property-based", "https://github.com/x-sheep/swift-property-based", "2.0.1"),
     # Tests only: seeded generators and draws that reproduce on every platform.
@@ -138,7 +140,7 @@ MOCKING = "mockable/Mockable"
 # (name, group, description, dependencies)
 MODULES = [
     # Core
-    ("GlobalState", "Core", "GlobalStateKey and GlobalStateValues: state declared by key, read by key path, with a default for every key.", []),
+    ("GlobalState", "Core", "Keys, GlobalStateValues and GlobalStateContainer: nested containers you read, write and observe.", ["swift-log/Logging"]),
     # SwiftUI
     ("GlobalStateUI", "SwiftUI", "GlobalStateValue and globalStateContainer(_:): SwiftUI views reading global state from a container in their environment.", ["GlobalState"]),
 ]
@@ -245,6 +247,9 @@ EXECUTABLES = [
 TEST_TARGETS = [
     ("GlobalStateTests", ["GlobalState", TEST_SUPPORT, "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
     (f"{PROJECT}Tests", [PROJECT]),
+    # Its own process: swift-log's handler is bootstrapped once per process, before any container
+    # logs, which other targets' tests would do first.
+    ("GlobalStateLoggingTests", ["GlobalState", "swift-log/Logging"]),
     ("GlobalStateUITests", ["GlobalStateUI", "GlobalState", "viewinspector/ViewInspector", "swift-snapshot-testing/SnapshotTesting", "xctest-dynamic-overlay/IssueReportingTestSupport"]),
 ]
 

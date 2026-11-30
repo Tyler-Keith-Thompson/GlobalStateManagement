@@ -3,11 +3,14 @@
 load("//tools:docc.bzl", "docc_archive")
 load("//tools:swift_rules.bzl", "swift_library")
 
-# GlobalStateKey and GlobalStateValues: state declared by key, read by key path, with a default for every key.
+# Keys, GlobalStateValues and GlobalStateContainer: nested containers you read, write and observe.
 swift_library(
     name = "GlobalState",
     srcs = glob(["**/*.swift"]),
     module_name = "GlobalState",
+    deps = [
+        "@swiftpkg_swift_log//:Logging",
+    ],
     visibility = ["//visibility:public"],
 )
 

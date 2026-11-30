@@ -348,6 +348,36 @@
       "ObservationTests/twoObservers()"
     ]
   },
+  "writtenkeysunrecorded": {
+    "//Tests/GlobalStateLoggingTests:GlobalStateLoggingTests": [
+      "ContainerLoggingTests/removalLogsOneEntry()",
+      "ContainerLoggingTests/writeLogsOneEntry()"
+    ]
+  },
+  "writenotlogged": {
+    "//Tests/GlobalStateLoggingTests:GlobalStateLoggingTests": [
+      "ContainerLoggingTests/entriesNameTheirContainer()",
+      "ContainerLoggingTests/entriesNeverIncludeTheValue()",
+      "ContainerLoggingTests/filteredLevelBuildsNoMessage()",
+      "ContainerLoggingTests/writeLogsOneEntry()"
+    ]
+  },
+  "removalnotlogged": {
+    "//Tests/GlobalStateLoggingTests:GlobalStateLoggingTests": [
+      "ContainerLoggingTests/entriesNeverIncludeTheValue()",
+      "ContainerLoggingTests/removalLogsOneEntry()"
+    ]
+  },
+  "emptyremovallogs": {
+    "//Tests/GlobalStateLoggingTests:GlobalStateLoggingTests": [
+      "ContainerLoggingTests/emptyRemovalLogsNothing()"
+    ]
+  },
+  "containersunnamed": {
+    "//Tests/GlobalStateLoggingTests:GlobalStateLoggingTests": [
+      "ContainerLoggingTests/entriesNameTheirContainer()"
+    ]
+  },
   "childdropped": {
     "//Tests/GlobalStateTests:GlobalStateTests": [
       "NestedContainerPropertyTests/matchesReference()",

@@ -1,3 +1,4 @@
+import Logging
 import Synchronization
 
 // A class, where the house rules ask for value types: a container is shared state, and its
@@ -31,6 +32,10 @@ import Synchronization
 /// screen.removeValue(at: \.retryLimit)
 /// screen[\.retryLimit]  // 5, from app again
 /// ```
+///
+/// Each write, and each removal that drops a value, logs one entry at debug level through
+/// swift-log (label `GlobalState.GlobalStateContainer`) naming the keys and the container, never
+/// the value.
 public final class GlobalStateContainer: Sendable {
     // A Mutex rather than an actor: actors have caused trouble with Swift 6 in this project, and
     // a read would cost an await at every call site. Each lock is held for one dictionary access.
@@ -39,6 +44,8 @@ public final class GlobalStateContainer: Sendable {
     // parent's later write reaches every child that hasn't overridden the key.
     private let state = Mutex(State())
     private let parent: GlobalStateContainer?
+    // Writes and removals at debug level, naming keys and never values.
+    private static let logger = Logger(label: "GlobalState.GlobalStateContainer")
 
     /// An empty container with no parent, in which every key reads as its default.
     public init() {
@@ -83,6 +90,8 @@ public final class GlobalStateContainer: Sendable {
             state.values[keyPath: keyPath] = value
             return state.observers(of: keys)
         }
+        // Names the keys, never the value, which may be user data.
+        Self.logger.debug("Set \(Self.describe(keys, writtenBy: keyPath)) in container \(logIdentity)")
         notify(observers, of: keys)
     }
 
@@ -100,6 +109,9 @@ public final class GlobalStateContainer: Sendable {
             let removed = keys.filter(state.values.hasOwnValue(for:))
             state.values.removeValues(for: removed)
             return (removed, state.observers(of: removed))
+        }
+        if !removed.isEmpty {
+            Self.logger.debug("Removed \(Self.describe(removed, writtenBy: keyPath)) in container \(logIdentity)")
         }
         notify(observers, of: removed)
     }
@@ -147,6 +159,20 @@ public final class GlobalStateContainer: Sendable {
 }
 
 extension GlobalStateContainer {
+    /// The names of the keys in `keys`, sorted and comma-separated, for a log message.
+    fileprivate static func describe<Value>(
+        _ keys: Set<ObjectIdentifier>,
+        writtenBy keyPath: WritableKeyPath<GlobalStateValues, Value>
+    ) -> String {
+        let names = GlobalStateValues.keyNames(writtenBy: keyPath)
+        return keys.compactMap { names[$0] }.sorted().joined(separator: ", ")
+    }
+
+    /// This container's address, which tells containers apart in a log.
+    fileprivate var logIdentity: String {
+        "0x" + String(UInt(bitPattern: ObjectIdentifier(self).hashValue), radix: 16)
+    }
+
     /// This container's values, falling back to each ancestor's in turn.
     fileprivate var resolvedValues: GlobalStateValues {
         let own = state.withLock { $0.values }

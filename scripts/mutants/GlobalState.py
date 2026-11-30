@@ -10,7 +10,7 @@
 #
 # Known equivalent mutants (they survive by design): none.
 
-TESTS = ["GlobalStateTests"]
+TESTS = ["GlobalStateTests", "GlobalStateLoggingTests"]
 
 V = "GlobalStateValues.swift"
 C = "GlobalStateContainer.swift"
@@ -18,9 +18,9 @@ O = "GlobalStateObservation.swift"
 
 MUTANTS = [
     Mutant("defaulttraps", V, "return Key.defaultValue", "fatalError()", mode="stmt"),
-    Mutant("storeddropped", V, "storage[ObjectIdentifier(key)] = newValue", "", mode="stmt"),
+    Mutant("storeddropped", V, "storage[id] = newValue", "", mode="stmt"),
     Mutant("storedignored", V, "return value", "return Key.defaultValue", mode="stmt"),
-    Mutant("onesharedslot", V, "storage[ObjectIdentifier(key)] = newValue", "storage[ObjectIdentifier(Int.self)] = newValue", mode="stmt"),
+    Mutant("onesharedslot", V, "storage[id] = newValue", "storage[ObjectIdentifier(Int.self)] = newValue", mode="stmt"),
     Mutant("containerwritedropped", C, "state.values[keyPath: keyPath] = value", "", mode="stmt"),
     Mutant("ancestorsignored", V, "[storage] + inherited", "[storage]"),
     Mutant("ancestorsfirst", V, "[storage] + inherited", "inherited + [storage]"),
@@ -41,6 +41,11 @@ MUTANTS = [
     Mutant("releasekeepsobserver", O, "        cancel()\n", "", mode="stmt"),
     Mutant("cancelstopsnothing", O, "stop?()", "", mode="stmt"),
     Mutant("deliveredtwice", C, "seen.insert(ObjectIdentifier($0.id)).inserted", "true"),
-    Mutant("readkeysunrecorded", V, "readKeys?.record(id)", "", mode="stmt"),
+    Mutant("readkeysunrecorded", V, "readKeys?.record(id, named: String(describing: key))", "", mode="stmt"),
+    Mutant("writtenkeysunrecorded", V, "writtenKeys?.record(id, named: String(describing: key))", "", mode="stmt"),
+    Mutant("writenotlogged", C, r'Self.logger.debug("Set \(Self.describe(keys, writtenBy: keyPath)) in container \(logIdentity)")', "", mode="stmt"),
+    Mutant("removalnotlogged", C, r'Self.logger.debug("Removed \(Self.describe(removed, writtenBy: keyPath)) in container \(logIdentity)")', "", mode="stmt"),
+    Mutant("emptyremovallogs", C, "!removed.isEmpty", "true"),
+    Mutant("containersunnamed", C, '"0x" + String(UInt(bitPattern: ObjectIdentifier(self).hashValue), radix: 16)', '"0x0"'),
     Mutant("childdropped", C, "return own.inheriting(from: parent.resolvedValues)", "return parent.resolvedValues", mode="stmt"),
 ]
