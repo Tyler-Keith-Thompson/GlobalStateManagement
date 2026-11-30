@@ -103,6 +103,10 @@ that any Swift platform can use, with framework support added as separate module
   server framework) is in scope as a new module beside `GlobalStateUI`, built on the core's
   `observe(_:onChange:)` as D2 says, once a request names the framework and what it needs.
   Rejected: building UIKit or AppKit modules ahead of a request (code nobody uses yet).
+- D13. Values live in memory only. Persisting them (UserDefaults, files) is the adopter's job: read
+  from the store at startup and write into a container, and observe the container to save. A
+  request to persist values inside the library is not in scope. Rejected: a persistence layer in
+  the core (it would reach disk, which the core never does).
 
 ## Open questions
-- Is persistence of values (UserDefaults, files) in scope, or only in-memory state?
+- None.
