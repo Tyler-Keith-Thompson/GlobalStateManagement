@@ -55,9 +55,14 @@ that any Swift platform can use, with framework support added as separate module
   or a new framework module.
 - D3. Nested containers follow DependencyInjection's model: a child sees its parent's values and
   overrides them, and an override never leaks up to the parent.
+- D4. The core depends on DependencyInjection (owner's answer on GSM-6: "Use DependencyInjection's
+  Container and withTestContainer"). The current `GlobalStateContainer` is a `Factory` on DI's
+  `Container`, so tests isolate it with `withTestContainer`. Rejected: a core free of DI with an
+  optional bridge module (a second way to find the container, and tests would need their own
+  isolation), and no DI at all (it would mean writing scoping and test isolation that DI already
+  has). A request to drop the dependency or move it into a bridge module contradicts D4.
 
 ## Open questions
-- Should the core depend on DependencyInjection (its `Container` and context propagation), or stay free of it with an optional bridge module, or not use it at all?
 - How does code find the current container outside SwiftUI: task-local values that follow structured concurrency, an explicit container passed around, or both?
 - What does the core's change notification look like: an `AsyncSequence` per key, callbacks, the Observation framework (`@Observable`/`withObservationTracking`), or a mix?
 - Who may write a value: anyone holding the key path, or only the module that declares it (an `internal(set)`-style restriction), and is writing deliberately awkward?
