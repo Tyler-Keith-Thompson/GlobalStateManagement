@@ -63,10 +63,16 @@ public struct GlobalStateValues: Sendable {
 }
 
 extension GlobalStateValues {
-    /// These values over `ancestor`'s: a key unset here reads as `ancestor` reads it.
-    func inheriting(from ancestor: GlobalStateValues) -> GlobalStateValues {
+    /// These values over `ancestors`' values, nearest first: a key unset here reads as the
+    /// nearest ancestor that has it.
+    ///
+    /// Only each ancestor's own values count, not what it inherits; pass every ancestor.
+    ///
+    /// - Complexity: O(*d*), where *d* is the number of ancestors. Each ancestor's values are
+    ///   copy-on-write, so none of their entries is copied.
+    func inheriting(from ancestors: [GlobalStateValues]) -> GlobalStateValues {
         var copy = self
-        copy.inherited = [ancestor.storage] + ancestor.inherited
+        copy.inherited = ancestors.map(\.storage)
         return copy
     }
 

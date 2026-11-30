@@ -174,10 +174,12 @@ extension GlobalStateContainer {
     }
 
     /// This container's values, falling back to each ancestor's in turn.
+    ///
+    /// One pass up the ancestry, locking each container once: O(*d*) for *d* ancestors.
     fileprivate var resolvedValues: GlobalStateValues {
         let own = state.withLock { $0.values }
-        guard let parent else { return own }
-        return own.inheriting(from: parent.resolvedValues)
+        let ancestors = ancestry.dropFirst().map { container in container.state.withLock { $0.values } }
+        return own.inheriting(from: ancestors)
     }
 
     /// This container, then its parent, then each ancestor in turn.

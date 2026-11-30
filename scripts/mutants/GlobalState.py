@@ -24,8 +24,8 @@ MUTANTS = [
     Mutant("containerwritedropped", C, "state.values[keyPath: keyPath] = value", "", mode="stmt"),
     Mutant("ancestorsignored", V, "[storage] + inherited", "[storage]"),
     Mutant("ancestorsfirst", V, "[storage] + inherited", "inherited + [storage]"),
-    Mutant("grandparentsdropped", V, "[ancestor.storage] + ancestor.inherited", "[ancestor.storage]"),
-    Mutant("parentskipped", V, "[ancestor.storage] + ancestor.inherited", "ancestor.inherited"),
+    Mutant("grandparentsdropped", V, "ancestors.map(\\.storage)", "ancestors.prefix(1).map(\\.storage)"),
+    Mutant("parentskipped", V, "ancestors.map(\\.storage)", "ancestors.dropFirst().map(\\.storage)"),
     Mutant("missingasnil", V, "level[id].flatMap({ $0 as? Key.Value })", "level[id] as? Key.Value"),
     Mutant("removenothing", V, "storage.removeValue(forKey: id)", "", mode="stmt"),
     Mutant("removeall", V, "storage.removeValue(forKey: id)", "storage.removeAll()", mode="stmt"),
@@ -47,5 +47,5 @@ MUTANTS = [
     Mutant("removalnotlogged", C, r'Self.logger.debug("Removed \(Self.describe(removed, writtenBy: keyPath)) in container \(logIdentity)")', "", mode="stmt"),
     Mutant("emptyremovallogs", C, "!removed.isEmpty", "true"),
     Mutant("containersunnamed", C, '"0x" + String(UInt(bitPattern: ObjectIdentifier(self).hashValue), radix: 16)', '"0x0"'),
-    Mutant("childdropped", C, "return own.inheriting(from: parent.resolvedValues)", "return parent.resolvedValues", mode="stmt"),
+    Mutant("childdropped", C, "return own.inheriting(from: ancestors)", "return GlobalStateValues().inheriting(from: ancestors)", mode="stmt"),
 ]

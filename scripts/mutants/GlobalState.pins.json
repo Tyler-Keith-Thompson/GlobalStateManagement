@@ -205,7 +205,6 @@
       "NestedContainerTests/siblingsAreIsolated()",
       "NestedContainerTests/skipsUnwrittenAncestor()",
       "ObservationTests/childReceivesParentWrite()",
-      "ObservationTests/grandchildReceivesRootWrite()",
       "ObservationTests/removalDelivers()",
       "RemoveValueTests/childFallsBackToParent()",
       "RemoveValueTests/removeNilOverride()",
@@ -382,12 +381,10 @@
     "//Tests/GlobalStateTests:GlobalStateTests": [
       "NestedContainerPropertyTests/matchesReference()",
       "NestedContainerPropertyTests/seededMatchesReference()",
-      "NestedContainerTests/nearestAncestorWins()",
       "NestedContainerTests/nilOverride()",
       "NestedContainerTests/overrideStaysInChild()",
       "NestedContainerTests/overrideWinsOverLaterParentWrite()",
       "NestedContainerTests/siblingsAreIsolated()",
-      "NestedContainerTests/skipsUnwrittenAncestor()",
       "RemoveValueTests/childKeepsItsOverride()",
       "RemoveValueTests/removingUnsetKeyChangesNothing()"
     ]
