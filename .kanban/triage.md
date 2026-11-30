@@ -66,9 +66,14 @@ that any Swift platform can use, with framework support added as separate module
   propagation) decides which container a task sees. Code may also pass a `GlobalStateContainer`
   explicitly or make children of one. Rejected: a task-local of this library's own (a second
   scoping mechanism beside DI's), and explicit passing only (no way to reach state from deep code).
+- D6. The core notifies through callbacks: `GlobalStateContainer.observe(_:onChange:)` returns a
+  `GlobalStateObservation` that stops on `cancel()` or release (GSM-5). The SwiftUI module builds
+  its redraws on them with Observation's `ObservationRegistrar` (GSM-11). Rejected: an
+  `AsyncSequence` per key (each consumer needs its own task and a buffering policy, and it can be
+  added on top of callbacks later), and `withObservationTracking` in the core (it fires once per
+  registration and says nothing about the new value).
 
 ## Open questions
-- What does the core's change notification look like: an `AsyncSequence` per key, callbacks, the Observation framework (`@Observable`/`withObservationTracking`), or a mix?
 - Who may write a value: anyone holding the key path, or only the module that declares it (an `internal(set)`-style restriction), and is writing deliberately awkward?
 - Must every stored value be `Sendable`, and how are non-`Sendable` values handled, if at all?
 - In SwiftUI, does the library bridge into SwiftUI's own `EnvironmentValues` (so `@Environment` reads it), offer its own property wrapper, or both?
