@@ -31,6 +31,27 @@ struct RedrawTests {
         }
     }
 
+    @Test("A write from another thread redraws the view")
+    func redrawsOnBackgroundWrite() async throws {
+        let container = GlobalStateContainer()
+        let expected = "Retries: 8"
+        let sut = RedrawnLabel()
+
+        try await ViewHosting.host(sut.globalStateContainer(container)) {
+            try await sut.inspection.inspect { view in
+                _ = try view.find(text: "Retries: 3")
+            }
+
+            await Task.detached { container.set(\.redrawnRetryLimit, to: 8) }.value
+
+            try await sut.inspection.inspect { view in
+                let actual = try view.find(text: expected).string()
+
+                #expect(actual == expected)
+            }
+        }
+    }
+
     @Test("A write to the parent redraws a view under a child container that doesn't override the key")
     func redrawsOnInheritedWrite() async throws {
         let parent = GlobalStateContainer()

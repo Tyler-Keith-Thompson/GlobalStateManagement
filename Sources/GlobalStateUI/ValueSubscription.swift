@@ -1,42 +1,57 @@
 // SwiftUI is on Apple platforms alone; on Linux this module builds empty, so the package still does.
 #if canImport(SwiftUI)
-import Foundation
 import GlobalState
 import Observation
+import Synchronization
 
-// Main-actor isolated, as SwiftUI reads it from body; @Observable so that a view whose body read
-// `revision` is invalidated when it changes, and no other view is.
+// Observable by hand, through a registrar, rather than with @Observable: the core tells observers
+// on the writer's thread, and keeping the state behind a Mutex lets any thread bump the revision
+// without hopping to the main actor. SwiftUI picks up the change wherever it happens.
 /// One view's subscription to a key path in a container: it counts the container's changes there
 /// so SwiftUI redraws the views that read it.
-@MainActor
-@Observable
-final class ValueSubscription {
-    /// The number of changes observed; a body that reads it is redrawn when it changes.
-    private(set) var revision = 0
-    @ObservationIgnored private var observation: GlobalStateObservation?
-    @ObservationIgnored private weak var container: GlobalStateContainer?
-    @ObservationIgnored private var keyPath: AnyKeyPath?
+final class ValueSubscription: Observable, Sendable {
+    private let registrar = ObservationRegistrar()
+    private let state = Mutex(Tracked())
 
-    // Nonisolated so a view's property wrapper can make one in its stored property's initializer.
-    /// A subscription observing nothing until ``track(_:in:)``.
-    nonisolated init() {}
+    /// The number of changes observed; a body that reads it is redrawn when it changes.
+    var revision: Int {
+        registrar.access(self, keyPath: \.revision)
+        return state.withLock { $0.revision }
+    }
 
     /// Observes `keyPath` in `container`, replacing what was observed before unless it's the same.
     func track(_ keyPath: KeyPath<GlobalStateValues, some Sendable> & Sendable, in container: GlobalStateContainer?) {
-        guard container !== self.container || keyPath != self.keyPath else { return }
-        observation?.cancel()
-        self.container = container
-        self.keyPath = keyPath
-        observation = container?.observe(keyPath) { [weak self] _ in
-            // The core tells observers on the writer's thread. A write on the main thread bumps the
-            // revision before it returns, so the view is invalidated in the same update; any other
-            // thread hops to the main actor.
-            if Thread.isMainThread {
-                MainActor.assumeIsolated { self?.revision += 1 }
-            } else {
-                Task { @MainActor in self?.revision += 1 }
+        let isNew = state.withLock { container !== $0.container || keyPath != $0.keyPath }
+        guard isNew else { return }
+        let observation = container?.observe(keyPath) { [weak self] _ in self?.changed() }
+        let replaced = state.withLock { tracked in
+            defer {
+                tracked.observation = observation
+                tracked.container = container
+                tracked.keyPath = keyPath
             }
+            return tracked.observation
+        }
+        // Outside the lock: cancelling takes the containers' locks.
+        replaced?.cancel()
+    }
+}
+
+extension ValueSubscription {
+    /// Counts a change, telling SwiftUI that `revision` changed.
+    fileprivate func changed() {
+        registrar.withMutation(of: self, keyPath: \.revision) {
+            state.withLock { $0.revision += 1 }
         }
     }
+}
+
+/// What a subscription observes, and how many changes it has seen.
+private struct Tracked {
+    var revision = 0
+    var observation: GlobalStateObservation?
+    // Weak: the environment owns the container; a subscription only remembers which one it observes.
+    weak var container: GlobalStateContainer?
+    var keyPath: AnyKeyPath?
 }
 #endif

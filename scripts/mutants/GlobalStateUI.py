@@ -9,7 +9,10 @@
 # original in one schemata build; a container never reaching the view is planted in the wrapper
 # instead (`containerignored`).
 #
-# Known equivalent mutants (they survive by design): none.
+# Known equivalent mutants (they survive by design):
+# - changenotcounted: registrar.withMutation tells SwiftUI that `revision` changed whether or not
+#   the count moves, and nothing reads the count's value; `revision` exists to give the registrar a
+#   property to track.
 
 TESTS = ["GlobalStateUITests"]
 
@@ -19,8 +22,9 @@ S = "ValueSubscription.swift"
 MUTANTS = [
     Mutant("revisionunread", W, "_ = subscription.revision", "", mode="stmt"),
     Mutant("nevertracked", W, "subscription.track(keyPath, in: container)", "", mode="stmt"),
-    Mutant("mainthreadwritenotbumped", S, "MainActor.assumeIsolated { self?.revision += 1 }", "", mode="stmt"),
-    Mutant("neverresubscribed", S, "guard container !== self.container || keyPath != self.keyPath else { return }", "guard self.observation == nil else { return }", mode="stmt"),
+    Mutant("changenotcounted", S, "state.withLock { $0.revision += 1 }", "", mode="stmt"),
+    Mutant("revisionuntracked", S, "registrar.access(self, keyPath: \\.revision)", "", mode="stmt"),
+    Mutant("neverresubscribed", S, "container !== $0.container || keyPath != $0.keyPath", "$0.observation == nil"),
     Mutant("containerignored", W, "return container[keyPath]", "return GlobalStateValues()[keyPath: keyPath]", mode="stmt"),
     # The mutant before this one writes a second copy of this line; the original comes after it.
     Mutant("nodefaultwithoutcontainer", W, "return GlobalStateValues()[keyPath: keyPath]", "fatalError()", mode="stmt", nth=1),

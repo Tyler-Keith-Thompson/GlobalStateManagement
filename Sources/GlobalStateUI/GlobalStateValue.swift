@@ -41,7 +41,7 @@ public struct GlobalStateValue<Value: Sendable>: DynamicProperty {
 
     /// The value the environment's container reads at the key path, or the key's default when the
     /// environment has no container.
-    @MainActor public var wrappedValue: Value {
+    public var wrappedValue: Value {
         // Read so SwiftUI tracks the subscription: a change bumps it and redraws this view.
         _ = subscription.revision
         if let container {
@@ -52,12 +52,7 @@ public struct GlobalStateValue<Value: Sendable>: DynamicProperty {
 
     /// Observes the key path in the environment's container, before SwiftUI evaluates the body.
     public func update() {
-        // SwiftUI calls update() on the main thread, before body, but DynamicProperty doesn't
-        // declare it main-actor isolated.
-        let (subscription, keyPath, container) = (subscription, keyPath, container)
-        MainActor.assumeIsolated {
-            subscription.track(keyPath, in: container)
-        }
+        subscription.track(keyPath, in: container)
     }
 }
 #endif
