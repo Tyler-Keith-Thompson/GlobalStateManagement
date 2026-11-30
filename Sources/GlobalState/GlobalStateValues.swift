@@ -1,3 +1,5 @@
+import Synchronization
+
 /// The values in global state, read and written by key.
 ///
 /// Each ``GlobalStateKey`` adds a computed property to this type, so a value is named by key path
@@ -19,6 +21,9 @@ public struct GlobalStateValues: Sendable {
     // The storage of each ancestor container, nearest first, read when `storage` lacks a key. An
     // array of dictionaries, not a merged dictionary, so a read copies no ancestor's entries.
     private var inherited: [[ObjectIdentifier: any Sendable]] = []
+    // Set only on the empty values `keys(readBy:)` reads through, to learn which keys a key
+    // path's property reads.
+    private var readKeys: KeyLog?
 
     /// Values in which every key reads as its default.
     public init() {}
@@ -36,6 +41,7 @@ public struct GlobalStateValues: Sendable {
     public subscript<Key: GlobalStateKey>(key: Key.Type) -> Key.Value {
         get {
             let id = ObjectIdentifier(key)
+            readKeys?.record(id)
             for level in [storage] + inherited {
                 // Unwrap the entry before the cast: a missing entry cast to an optional Value would read as nil.
                 if let value = level[id].flatMap({ $0 as? Key.Value }) {
@@ -57,19 +63,53 @@ extension GlobalStateValues {
         copy.inherited = [ancestor.storage] + ancestor.inherited
         return copy
     }
-}
 
-extension GlobalStateValues {
-    /// Drops the value written at `keyPath`, so the key reads from the ancestors again, or as its
-    /// default.
-    ///
-    /// The key is found by writing through `keyPath` into empty values and seeing which key the
-    /// write lands on, since a key path doesn't name the key its property reads.
-    mutating func removeValue<Value>(at keyPath: WritableKeyPath<GlobalStateValues, Value>) {
-        var probe = GlobalStateValues()
-        probe[keyPath: keyPath] = probe[keyPath: keyPath]
-        for id in probe.storage.keys {
+    /// Whether a value is written here, not inherited, for the key `id` identifies.
+    func hasOwnValue(for id: ObjectIdentifier) -> Bool {
+        storage[id] != nil
+    }
+
+    /// Drops the values written for the keys `ids` identifies.
+    mutating func removeValues(for ids: Set<ObjectIdentifier>) {
+        for id in ids {
             storage.removeValue(forKey: id)
         }
+    }
+
+    /// The keys a write through `keyPath` lands on.
+    ///
+    /// A key path doesn't name the key its property writes, so this writes through it into empty
+    /// values and sees which keys the write lands on.
+    static func keys<Value>(writtenBy keyPath: WritableKeyPath<GlobalStateValues, Value>) -> Set<ObjectIdentifier> {
+        var probe = GlobalStateValues()
+        probe[keyPath: keyPath] = probe[keyPath: keyPath]
+        return Set(probe.storage.keys)
+    }
+
+    /// The keys a read through `keyPath` reads.
+    ///
+    /// A read-only key path (a `public internal(set)` property seen from another module) can't be
+    /// written through, so this reads through it and records each key the read touches.
+    static func keys<Value>(readBy keyPath: KeyPath<GlobalStateValues, Value>) -> Set<ObjectIdentifier> {
+        var probe = GlobalStateValues()
+        let log = KeyLog()
+        probe.readKeys = log
+        _ = probe[keyPath: keyPath]
+        return log.ids
+    }
+}
+
+// A class so the subscript's getter, which can't mutate the values it reads, can record into it.
+// The Mutex makes it Sendable, as GlobalStateValues is; a probe is read on one thread only.
+/// The keys a read touched, recorded as it runs.
+private final class KeyLog: Sendable {
+    private let recorded = Mutex(Set<ObjectIdentifier>())
+
+    var ids: Set<ObjectIdentifier> {
+        recorded.withLock { $0 }
+    }
+
+    func record(_ id: ObjectIdentifier) {
+        _ = recorded.withLock { $0.insert(id) }
     }
 }

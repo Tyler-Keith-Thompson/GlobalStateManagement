@@ -37,7 +37,7 @@ public final class GlobalStateContainer: Sendable {
     // An actor would become the right choice only if reads had to suspend, which they never do.
     // Only the values written here: a parent's are read from the parent at each read, so a
     // parent's later write reaches every child that hasn't overridden the key.
-    private let values = Mutex(GlobalStateValues())
+    private let state = Mutex(State())
     private let parent: GlobalStateContainer?
 
     /// An empty container with no parent, in which every key reads as its default.
@@ -70,32 +70,163 @@ public final class GlobalStateContainer: Sendable {
     /// Writes `value` at `keyPath` in this container, so every later read here, and in children
     /// that haven't written the key themselves, returns it. The parent is unchanged.
     ///
+    /// Observers of the key here, and in children that read it from here, are told the value
+    /// before this returns.
+    ///
     /// - Parameters:
     ///   - keyPath: The property of ``GlobalStateValues`` that writes the key.
     ///   - value: The value to store.
-    /// - Complexity: O(1) on average.
+    /// - Complexity: O(1) on average, plus one read per observer told.
     public func set<Value: Sendable>(_ keyPath: WritableKeyPath<GlobalStateValues, Value>, to value: Value) {
-        values.withLock { $0[keyPath: keyPath] = value }
+        let keys = GlobalStateValues.keys(writtenBy: keyPath)
+        let observers = state.withLock { (state: inout State) -> [Observer] in
+            state.values[keyPath: keyPath] = value
+            return state.observers(of: keys)
+        }
+        notify(observers, of: keys)
     }
 
     /// Drops this container's own value at `keyPath`, so reads here fall back to the nearest
     /// ancestor's value, or to the key's default in a container without a parent.
     ///
-    /// Removing a key this container never wrote changes nothing. Ancestors and children keep
-    /// their own values.
+    /// Removing a key this container never wrote changes nothing and tells no observer.
+    /// Ancestors and children keep their own values.
     ///
     /// - Parameter keyPath: The property of ``GlobalStateValues`` that writes the key.
-    /// - Complexity: O(1) on average.
+    /// - Complexity: O(1) on average, plus one read per observer told.
     public func removeValue<Value: Sendable>(at keyPath: WritableKeyPath<GlobalStateValues, Value>) {
-        values.withLock { $0.removeValue(at: keyPath) }
+        let keys = GlobalStateValues.keys(writtenBy: keyPath)
+        let (removed, observers) = state.withLock { (state: inout State) -> (Set<ObjectIdentifier>, [Observer]) in
+            let removed = keys.filter(state.values.hasOwnValue(for:))
+            state.values.removeValues(for: removed)
+            return (removed, state.observers(of: removed))
+        }
+        notify(observers, of: removed)
+    }
+
+    /// Calls `onChange` with the value at `keyPath` each time the value this container reads
+    /// there changes, until the returned observation is cancelled or released.
+    ///
+    /// A change is a write or a removal here, or in an ancestor this container reads the key
+    /// from. A write in an ancestor that this container (or a container between them) overrides
+    /// changes nothing here, so it tells no one. `onChange` isn't called with the current value.
+    ///
+    /// `onChange` runs on the writer's thread, before the write returns and outside every lock,
+    /// so it may read and write containers itself. Writes that race each other may tell an
+    /// observer in either order, each time with a value this container read after the write.
+    ///
+    /// ```swift
+    /// let observation = container.observe(\.retryLimit) { print($0) }
+    /// container.set(\.retryLimit, to: 5)  // prints 5
+    /// observation.cancel()
+    /// container.set(\.retryLimit, to: 6)  // prints nothing
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - keyPath: The property of ``GlobalStateValues`` to observe.
+    ///   - onChange: Called with the new value after each change.
+    /// - Returns: The observation, which stops when cancelled or released. Keep it while you
+    ///   want to be told.
+    /// - Complexity: O(*d*), where *d* is the number of ancestors.
+    public func observe<Value: Sendable>(
+        _ keyPath: KeyPath<GlobalStateValues, Value> & Sendable,
+        onChange: @escaping @Sendable (Value) -> Void
+    ) -> GlobalStateObservation {
+        let keys = GlobalStateValues.keys(readBy: keyPath)
+        let observer = Observer(origin: self) { container in onChange(container[keyPath]) }
+        let chain = ancestry
+        for container in chain {
+            container.state.withLock { $0.add(observer, for: keys) }
+        }
+        return GlobalStateObservation { [id = observer.id] in
+            for container in chain {
+                container.state.withLock { $0.remove(id, for: keys) }
+            }
+        }
     }
 }
 
 extension GlobalStateContainer {
     /// This container's values, falling back to each ancestor's in turn.
     fileprivate var resolvedValues: GlobalStateValues {
-        let own = values.withLock { $0 }
+        let own = state.withLock { $0.values }
         guard let parent else { return own }
         return own.inheriting(from: parent.resolvedValues)
+    }
+
+    /// This container, then its parent, then each ancestor in turn.
+    fileprivate var ancestry: [GlobalStateContainer] {
+        Array(sequence(first: self) { $0.parent })
+    }
+
+    /// Whether this container has its own value for a key `id` identifies.
+    fileprivate func hasOwnValue(for id: ObjectIdentifier) -> Bool {
+        state.withLock { $0.values.hasOwnValue(for: id) }
+    }
+
+    /// Tells each observer whose container reads a key in `keys` from this one.
+    ///
+    /// Runs outside every lock, so an observer that reads or writes a container can't deadlock.
+    fileprivate func notify(_ observers: [Observer], of keys: Set<ObjectIdentifier>) {
+        for observer in observers {
+            guard let origin = observer.origin, origin.readsAny(of: keys, from: self) else { continue }
+            observer.deliver(origin)
+        }
+    }
+
+    /// Whether this container reads a key in `keys` from `source`: `source` is this container or
+    /// an ancestor, and nothing from here up to it, `source` excluded, overrides the key.
+    fileprivate func readsAny(of keys: Set<ObjectIdentifier>, from source: GlobalStateContainer) -> Bool {
+        keys.contains { key in
+            for container in ancestry {
+                if container === source { return true }
+                if container.hasOwnValue(for: key) { return false }
+            }
+            return false
+        }
+    }
+}
+
+/// One call to ``GlobalStateContainer/observe(_:onChange:)``, registered in the observed
+/// container and in each of its ancestors, so a write in any of them finds it.
+private struct Observer: Sendable {
+    // Weak: an ancestor holds this, and the observed container holds the ancestor, so a strong
+    // reference would keep the observed container alive through its own parent.
+    weak let origin: GlobalStateContainer?
+    let deliver: @Sendable (GlobalStateContainer) -> Void
+    let id = ObservationID()
+
+    init(origin: GlobalStateContainer, deliver: @escaping @Sendable (GlobalStateContainer) -> Void) {
+        self.origin = origin
+        self.deliver = deliver
+    }
+}
+
+// A class for its identity alone; it holds nothing.
+/// An observer's identity, so cancelling removes that observer alone.
+private final class ObservationID: Sendable {}
+
+/// A container's values and the observers of its keys, guarded together by one lock.
+private struct State {
+    var values = GlobalStateValues()
+    private var observersByKey: [ObjectIdentifier: [ObjectIdentifier: Observer]] = [:]
+
+    /// The observers of any key in `keys`, each once.
+    func observers(of keys: Set<ObjectIdentifier>) -> [Observer] {
+        var seen = Set<ObjectIdentifier>()
+        return keys.flatMap { observersByKey[$0, default: [:]].values }
+            .filter { seen.insert(ObjectIdentifier($0.id)).inserted }
+    }
+
+    mutating func add(_ observer: Observer, for keys: Set<ObjectIdentifier>) {
+        for key in keys {
+            observersByKey[key, default: [:]][ObjectIdentifier(observer.id)] = observer
+        }
+    }
+
+    mutating func remove(_ id: ObservationID, for keys: Set<ObjectIdentifier>) {
+        for key in keys {
+            observersByKey[key]?.removeValue(forKey: ObjectIdentifier(id))
+        }
     }
 }

@@ -14,13 +14,14 @@ TESTS = ["GlobalStateTests"]
 
 V = "GlobalStateValues.swift"
 C = "GlobalStateContainer.swift"
+O = "GlobalStateObservation.swift"
 
 MUTANTS = [
     Mutant("defaulttraps", V, "return Key.defaultValue", "fatalError()", mode="stmt"),
     Mutant("storeddropped", V, "storage[ObjectIdentifier(key)] = newValue", "", mode="stmt"),
     Mutant("storedignored", V, "return value", "return Key.defaultValue", mode="stmt"),
     Mutant("onesharedslot", V, "storage[ObjectIdentifier(key)] = newValue", "storage[ObjectIdentifier(Int.self)] = newValue", mode="stmt"),
-    Mutant("containerwritedropped", C, "$0[keyPath: keyPath] = value", "_ = $0", mode="stmt"),
+    Mutant("containerwritedropped", C, "state.values[keyPath: keyPath] = value", "", mode="stmt"),
     Mutant("ancestorsignored", V, "[storage] + inherited", "[storage]"),
     Mutant("ancestorsfirst", V, "[storage] + inherited", "inherited + [storage]"),
     Mutant("grandparentsdropped", V, "[ancestor.storage] + ancestor.inherited", "[ancestor.storage]"),
@@ -28,6 +29,18 @@ MUTANTS = [
     Mutant("missingasnil", V, "level[id].flatMap({ $0 as? Key.Value })", "level[id] as? Key.Value"),
     Mutant("removenothing", V, "storage.removeValue(forKey: id)", "", mode="stmt"),
     Mutant("removeall", V, "storage.removeValue(forKey: id)", "storage.removeAll()", mode="stmt"),
-    Mutant("containerremovedropped", C, "$0.removeValue(at: keyPath)", "_ = $0", mode="stmt"),
+    Mutant("containerremovedropped", C, "state.values.removeValues(for: removed)", "", mode="stmt"),
+    Mutant("writetellsnoone", C, "return state.observers(of: keys)", "return []", mode="stmt"),
+    Mutant("removaltellsnoone", C, "return (removed, state.observers(of: removed))", "return (removed, [])", mode="stmt"),
+    Mutant("unsetremovaltells", C, "keys.filter(state.values.hasOwnValue(for:))", "keys"),
+    Mutant("overridehidesnothing", C, "if container.hasOwnValue(for: key) { return false }", "", mode="stmt"),
+    Mutant("sourcenotfound", C, "if container === source { return true }", "", mode="stmt"),
+    Mutant("notdelivered", C, "observer.deliver(origin)", "", mode="stmt"),
+    Mutant("registeredhereonly", C, "ancestry", "[self]", nth=0),
+    Mutant("cancelkeepsobserver", C, "container.state.withLock { $0.remove(id, for: keys) }", "", mode="stmt"),
+    Mutant("releasekeepsobserver", O, "        cancel()\n", "", mode="stmt"),
+    Mutant("cancelstopsnothing", O, "stop?()", "", mode="stmt"),
+    Mutant("deliveredtwice", C, "seen.insert(ObjectIdentifier($0.id)).inserted", "true"),
+    Mutant("readkeysunrecorded", V, "readKeys?.record(id)", "", mode="stmt"),
     Mutant("childdropped", C, "return own.inheriting(from: parent.resolvedValues)", "return parent.resolvedValues", mode="stmt"),
 ]
