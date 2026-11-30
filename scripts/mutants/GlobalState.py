@@ -21,4 +21,9 @@ MUTANTS = [
     Mutant("storedignored", V, "return value", "return Key.defaultValue", mode="stmt"),
     Mutant("onesharedslot", V, "storage[ObjectIdentifier(key)] = newValue", "storage[ObjectIdentifier(Int.self)] = newValue", mode="stmt"),
     Mutant("containerwritedropped", C, "$0[keyPath: keyPath] = value", "_ = $0", mode="stmt"),
+    Mutant("ancestorsignored", V, "[storage] + inherited", "[storage]"),
+    Mutant("ancestorsfirst", V, "[storage] + inherited", "inherited + [storage]"),
+    Mutant("grandparentsdropped", V, "[ancestor.storage] + ancestor.inherited", "[ancestor.storage]"),
+    Mutant("parentskipped", V, "[ancestor.storage] + ancestor.inherited", "ancestor.inherited"),
+    Mutant("childdropped", C, "return own.inheriting(from: parent.resolvedValues)", "return parent.resolvedValues", mode="stmt"),
 ]
