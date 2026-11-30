@@ -19,8 +19,24 @@ func testExcludes(_ excludes: [String], wasi exitTestFiles: [String]) -> [String
     wasiTests == nil ? excludes : excludes + exitTestFiles
 }
 
-// Where the Apple-only packages' products are linked (APPLE_ONLY_PACKAGES in scripts/modules.py).
+// Packages only Apple platforms build (APPLE_ONLY_PACKAGES in scripts/modules.py), declared on an
+// Apple host alone, since SwiftPM builds every package's plugins and theirs may not build
+// elsewhere. Their products link for Apple platforms only, even when a Mac cross-compiles.
 let applePlatforms: [Platform] = [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS]
+
+#if canImport(Darwin)
+let appleOnlyDependencies: [Package.Dependency] = [
+    .package(url: "https://github.com/nalexn/ViewInspector", .upToNextMinor(from: "0.10.5")),
+    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.7"),
+    .package(url: "https://github.com/pointfreeco/xctest-dynamic-overlay", from: "1.9.0"),
+]
+
+func appleOnly(_ products: Target.Dependency...) -> [Target.Dependency] { products }
+#else
+let appleOnlyDependencies: [Package.Dependency] = []
+
+func appleOnly(_ products: Target.Dependency...) -> [Target.Dependency] { [] }
+#endif
 
 // Typed arrays of their own: as one `Package(...)` expression, a large manifest is too big for
 // the type checker.
@@ -33,10 +49,7 @@ let products: [Product] = [
 let dependencies: [Package.Dependency] = [
     .package(url: "https://github.com/x-sheep/swift-property-based", from: "2.0.1"),
     .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", .upToNextMinor(from: "0.0.1")),
-    .package(url: "https://github.com/nalexn/ViewInspector", .upToNextMinor(from: "0.10.5")),
-    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.7"),
-    .package(url: "https://github.com/pointfreeco/xctest-dynamic-overlay", from: "1.9.0"),
-]
+] + appleOnlyDependencies
 
 let targets: [Target] = [
     // Core
@@ -52,7 +65,7 @@ let targets: [Target] = [
 
     .testTarget(name: "GlobalStateTests", dependencies: ["GlobalState", "GlobalStateManagementTestSupport", .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], exclude: testExcludes(bazelFiles, wasi: [])),
     .testTarget(name: "GlobalStateManagementTests", dependencies: ["GlobalStateManagement"], exclude: testExcludes(bazelFiles, wasi: [])),
-    .testTarget(name: "GlobalStateUITests", dependencies: ["GlobalStateUI", "GlobalState", .product(name: "ViewInspector", package: "viewinspector", condition: .when(platforms: applePlatforms)), .product(name: "SnapshotTesting", package: "swift-snapshot-testing", condition: .when(platforms: applePlatforms)), .product(name: "IssueReportingTestSupport", package: "xctest-dynamic-overlay", condition: .when(platforms: applePlatforms))], exclude: testExcludes(["BUILD.bazel", "__Snapshots__"], wasi: [])),
+    .testTarget(name: "GlobalStateUITests", dependencies: ["GlobalStateUI", "GlobalState"] + appleOnly(.product(name: "ViewInspector", package: "viewinspector", condition: .when(platforms: applePlatforms)), .product(name: "SnapshotTesting", package: "swift-snapshot-testing", condition: .when(platforms: applePlatforms)), .product(name: "IssueReportingTestSupport", package: "xctest-dynamic-overlay", condition: .when(platforms: applePlatforms))), exclude: testExcludes(["BUILD.bazel", "__Snapshots__"], wasi: [])),
 ]
 
 let package = Package(

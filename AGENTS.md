@@ -66,7 +66,7 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `just build` / `just test` | Build / test everything (debug) |
 | `bazel test //Tests/XTests` | One test target (`just test-one //Tests/XTests`) |
 | `just filter <pattern>` | Tests whose name matches |
-| `just mutate <Module> [--all]` | Mutation testing: every planted bug in `scripts/mutants/<Module>.py` must be caught |
+| `just mutate <Module> [--all]` | Mutation testing through Bazel: every planted bug in `scripts/mutants/<Module>.py` must be caught; caught ones stay cached, pinned to their tests in `<Module>.pins.json` |
 | `just wasi-test [-c release] [--targets X,Y \| --executables [A,B]]` | SwiftPM tests on wasm32-wasi under wasmtime: a 32-bit `Int`; `--executables` runs `WASI_EXECUTABLES` alone |
 | `just test-release` | `--config=release`: builds and runs only the `XPerformanceTests` targets |
 | `just spm-test`, `just verify` | SwiftPM tests; both build systems |
@@ -117,8 +117,8 @@ one, built for macOS by Bazel and for every platform by SwiftPM.
 - **Linux builds them empty.** SwiftUI is on Apple platforms alone, and CI builds on Linux, as can
   anyone who depends on the package, so a view module's sources sit under
   `#if canImport(SwiftUI)` and its tests under `#if os(macOS)`. The view-test packages
-  (ViewInspector, SnapshotTesting, IssueReporting) are in `APPLE_ONLY_PACKAGES`, so Linux links
-  none of them, and a test target of views alone is in `APPLE_ONLY_TESTS`, so Bazel skips it off
+  (ViewInspector, SnapshotTesting, IssueReporting) are in `APPLE_ONLY_PACKAGES`, so Package.swift
+  declares them on an Apple host alone and Linux builds none of them, and a test target of views alone is in `APPLE_ONLY_TESTS`, so Bazel skips it off
   macOS rather than fail a run of no tests.
   The DocC workflow runs on macOS, so the published site documents the views; the rest of CI
   stays on Linux.
@@ -153,11 +153,14 @@ one, built for macOS by Bazel and for every platform by SwiftPM.
 ## Building blocks
 
 The owner's own libraries come first under "Don't reinvent the wheel" (House rules), before
-hand-written code or a third-party package for the same job: Grafluent (graphs and their
-algorithms), GrafluentCollections (sorted and prefix-sum collections), SwiftPRNG (seeded
-randomness), DependencyInjection and Afluent (async pipelines).
+hand-written code or a third-party package for the same job. Each session starts with the list of
+them, found on GitHub by a SessionStart hook (`scripts/building_blocks.py`), with each one's
+products and status; check it before writing anything general (a data structure, a client, a state
+store, an analytics or flag layer). `docs/agents/building-blocks.md` says how a library is found and
+how to depend on one.
+Every project leans on DependencyInjection and Afluent (Seams and composition) and SwiftPRNG (seeded
+tests).
 DebugDrawer holds an app's debug-only tools, as plugins.
-`docs/agents/building-blocks.md` says what each holds, its products and how to add one.
 
 Their conventions carry over: value types, typed errors, tests with Swift Testing.
 
@@ -178,9 +181,11 @@ have.
    - a property test against a naive reference (`swift-property-based`).
    - planted bugs in `scripts/mutants/<Module>.py` for the new code, then `just mutate <Module>`:
      every mutant caught, or a note in the spec on why a survivor is equivalent. A new module
-     gets a spec of its own, copied from `Greetings.py`. A simulator test target in the spec's
-     `TESTS` runs through Bazel, in a copy of the workspace, for the mutants the Mac tests let
-     through, so a mutant in code under `#if canImport(UIKit)` is caught there.
+     gets a spec of its own, copied from `Greetings.py`. Each mutant is a Bazel test that runs
+     the spec's `TESTS`, simulator targets included, so a mutant in code under
+     `#if canImport(UIKit)` is caught there. Commit `scripts/mutants/<Module>.pins.json`, the
+     tests that caught each mutant: a later run reruns a mutant only when what its tests are
+     built from changed, and then only those tests.
 3. **A README example**, if the feature changes how the package is introduced, copied verbatim
    into `Tests/GlobalStateManagementTests`.
 

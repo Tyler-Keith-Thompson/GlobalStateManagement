@@ -26,7 +26,7 @@ How to add each kind of target or package to `scripts/modules.py`. After any cha
   `--simulator` and `--ios` options ship (`just modules` refuses the table without them).
   From the project template's checkout, `./template.py add <project> --simulator` brings them
   without an app.
-  `just mutate` runs a spec's simulator targets through Bazel (`scripts/mutate.py`).
+  `just mutate` runs a spec's simulator targets too (`scripts/mutate.py`).
 - Run a test target in the watchOS, tvOS or visionOS simulator as well (the tests of a module that
   holds code under `#if os(watchOS)`, `os(tvOS)` or `os(visionOS)`): its name in
   `WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS` or `VISIONOS_SIMULATOR_TESTS`, then `just modules`.
@@ -58,7 +58,7 @@ How to add each kind of target or package to `scripts/modules.py`. After any cha
 - Each table needs `tools/<platform>` and `tools/apple_simulator`, which `--watchos`, `--tvos` and
   `--visionos` ship (`just modules` refuses a table without them): from the project template's
   checkout, `./template.py add <project> --tvos`, say.
-  `just mutate` runs a spec's watchOS, tvOS and visionOS simulator targets through Bazel too.
+  `just mutate` runs a spec's watchOS, tvOS and visionOS simulator targets too.
 - Add an iOS app to this project: from the project template's checkout,
   `./template.py add <project> --ios` (after `just template-update`, if the stamp predates the
   option). It brings `Apps/GlobalStateManagement`, the test host, the simulator settings and `tools/ios.bzl`;
@@ -90,8 +90,9 @@ How to add each kind of target or package to `scripts/modules.py`. After any cha
   output): the test target's name and the executables in `TEST_EXECUTABLES`
   (`{"<Target>Tests": ["<Executable>"]}`), then `just modules`. Bazel puts each in the target's
   swift_test runfiles (`data`) and sets a variable named after it to its path there (`env`);
-  SwiftPM and `just mutate` build it beside the test bundle, where a test that finds no variable
-  looks. The child inherits the mutant's switch, so `just mutate` reaches the code it runs.
+  SwiftPM builds it beside the test bundle, where a test that finds no variable looks. A mutant's
+  target passes the variable on, and the child inherits the mutant's switch, so `just mutate`
+  reaches the code it runs.
   `check()` refuses a name that isn't a test target or an executable, and a simulator-only target.
   WASI's test runners can't start a process; `WASI_EXECUTABLES` runs an executable there instead
   (`docs/agents/wasm.md`, Executables).
@@ -122,8 +123,10 @@ How to add each kind of target or package to `scripts/modules.py`. After any cha
 - A package whose main module takes the project's name (`import GlobalStateManagement` is the library
   itself) lists it in `MODULES`; the generator then writes no umbrella.
 - A package only Apple platforms build (Objective-C, a wrapper of an Apple framework) goes in
-  `APPLE_ONLY_PACKAGES` too: its products are linked on Apple platforms only, so the targets still
-  build on Linux, and the code that uses them sits under `#if canImport(...)`.
+  `APPLE_ONLY_PACKAGES` too. Package.swift declares it only on an Apple host, since SwiftPM builds
+  every declared package's plugins and an Apple-only package's may not build on Linux, and links
+  its products on Apple platforms only. So the targets still build on Linux, and the code that uses
+  them sits under `#if canImport(...)`.
 - A package that builds everywhere but WebAssembly (one on NIOPosix: Hummingbird, Vapor) goes in
   `NON_WASI_PACKAGES` too: its products are linked on every other platform, so the package still
   builds for wasm32-wasi, and the code that uses them sits under `#if canImport(...)`.

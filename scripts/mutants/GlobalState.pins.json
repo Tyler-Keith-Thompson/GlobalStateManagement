@@ -1,0 +1,365 @@
+{
+  "storeddropped": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "GlobalStateContainerPropertyTests/matchesReference()",
+      "GlobalStateContainerPropertyTests/seededMatchesReference()",
+      "GlobalStateContainerTests/containersAreIndependent()",
+      "GlobalStateContainerTests/lastWriteWins()",
+      "GlobalStateContainerTests/twoKeys()",
+      "GlobalStateContainerTests/writeThenRead()",
+      "GlobalStateValuesTests/valueSemantics()",
+      "GlobalStateValuesTests/writeThenRead()",
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/childKeepsParentAlive()",
+      "NestedContainerTests/inheritedThroughGenerations()",
+      "NestedContainerTests/laterParentWriteReachesChild()",
+      "NestedContainerTests/nearestAncestorWins()",
+      "NestedContainerTests/optionalInherited()",
+      "NestedContainerTests/overrideStaysInChild()",
+      "NestedContainerTests/overrideWinsOverLaterParentWrite()",
+      "NestedContainerTests/siblingsAreIsolated()",
+      "NestedContainerTests/skipsUnwrittenAncestor()",
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/observerWrites()",
+      "ObservationTests/propertyOverTwoKeys()",
+      "ObservationTests/receivesWritesInOrder()",
+      "ObservationTests/removalDelivers()",
+      "ObservationTests/twoObservers()",
+      "RemoveValueTests/childFallsBackToParent()",
+      "RemoveValueTests/childKeepsItsOverride()",
+      "RemoveValueTests/parentKeepsItsValue()",
+      "RemoveValueTests/removeNilOverride()",
+      "RemoveValueTests/removingOneKeepsOthers()",
+      "RemoveValueTests/removingUnsetKeyChangesNothing()",
+      "RemoveValueTests/writeAfterRemove()"
+    ]
+  },
+  "storedignored": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "GlobalStateContainerPropertyTests/matchesReference()",
+      "GlobalStateContainerPropertyTests/seededMatchesReference()",
+      "GlobalStateContainerTests/containersAreIndependent()",
+      "GlobalStateContainerTests/lastWriteWins()",
+      "GlobalStateContainerTests/twoKeys()",
+      "GlobalStateContainerTests/writeThenRead()",
+      "GlobalStateValuesTests/valueSemantics()",
+      "GlobalStateValuesTests/writeThenRead()",
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/childKeepsParentAlive()",
+      "NestedContainerTests/inheritedThroughGenerations()",
+      "NestedContainerTests/laterParentWriteReachesChild()",
+      "NestedContainerTests/nearestAncestorWins()",
+      "NestedContainerTests/optionalInherited()",
+      "NestedContainerTests/overrideStaysInChild()",
+      "NestedContainerTests/overrideWinsOverLaterParentWrite()",
+      "NestedContainerTests/siblingsAreIsolated()",
+      "NestedContainerTests/skipsUnwrittenAncestor()",
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/observerWrites()",
+      "ObservationTests/propertyOverTwoKeys()",
+      "ObservationTests/receivesWritesInOrder()",
+      "ObservationTests/removalDelivers()",
+      "ObservationTests/twoObservers()",
+      "RemoveValueTests/childFallsBackToParent()",
+      "RemoveValueTests/childKeepsItsOverride()",
+      "RemoveValueTests/parentKeepsItsValue()",
+      "RemoveValueTests/removeNilOverride()",
+      "RemoveValueTests/removingOneKeepsOthers()",
+      "RemoveValueTests/removingUnsetKeyChangesNothing()",
+      "RemoveValueTests/writeAfterRemove()"
+    ]
+  },
+  "onesharedslot": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "GlobalStateContainerPropertyTests/matchesReference()",
+      "GlobalStateContainerPropertyTests/seededMatchesReference()",
+      "GlobalStateContainerTests/containersAreIndependent()",
+      "GlobalStateContainerTests/lastWriteWins()",
+      "GlobalStateContainerTests/twoKeys()",
+      "GlobalStateContainerTests/writeThenRead()",
+      "GlobalStateValuesTests/valueSemantics()",
+      "GlobalStateValuesTests/writeThenRead()",
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/childKeepsParentAlive()",
+      "NestedContainerTests/inheritedThroughGenerations()",
+      "NestedContainerTests/laterParentWriteReachesChild()",
+      "NestedContainerTests/nearestAncestorWins()",
+      "NestedContainerTests/optionalInherited()",
+      "NestedContainerTests/overrideStaysInChild()",
+      "NestedContainerTests/overrideWinsOverLaterParentWrite()",
+      "NestedContainerTests/siblingsAreIsolated()",
+      "NestedContainerTests/skipsUnwrittenAncestor()",
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/observerWrites()",
+      "ObservationTests/propertyOverTwoKeys()",
+      "ObservationTests/receivesWritesInOrder()",
+      "ObservationTests/removalDelivers()",
+      "ObservationTests/twoObservers()",
+      "RemoveValueTests/childFallsBackToParent()",
+      "RemoveValueTests/childKeepsItsOverride()",
+      "RemoveValueTests/parentKeepsItsValue()",
+      "RemoveValueTests/removeNilOverride()",
+      "RemoveValueTests/removingOneKeepsOthers()",
+      "RemoveValueTests/removingUnsetKeyChangesNothing()",
+      "RemoveValueTests/writeAfterRemove()"
+    ]
+  },
+  "containerwritedropped": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "GlobalStateContainerPropertyTests/matchesReference()",
+      "GlobalStateContainerPropertyTests/seededMatchesReference()",
+      "GlobalStateContainerTests/containersAreIndependent()",
+      "GlobalStateContainerTests/lastWriteWins()",
+      "GlobalStateContainerTests/twoKeys()",
+      "GlobalStateContainerTests/writeThenRead()",
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/childKeepsParentAlive()",
+      "NestedContainerTests/inheritedThroughGenerations()",
+      "NestedContainerTests/laterParentWriteReachesChild()",
+      "NestedContainerTests/nearestAncestorWins()",
+      "NestedContainerTests/optionalInherited()",
+      "NestedContainerTests/overrideStaysInChild()",
+      "NestedContainerTests/overrideWinsOverLaterParentWrite()",
+      "NestedContainerTests/siblingsAreIsolated()",
+      "NestedContainerTests/skipsUnwrittenAncestor()",
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/middleOverrideHidesRootWrite()",
+      "ObservationTests/observerWrites()",
+      "ObservationTests/overrideHidesParentWrite()",
+      "ObservationTests/propertyOverTwoKeys()",
+      "ObservationTests/receivesWritesInOrder()",
+      "ObservationTests/removalDelivers()",
+      "ObservationTests/twoObservers()",
+      "RemoveValueTests/childFallsBackToParent()",
+      "RemoveValueTests/childKeepsItsOverride()",
+      "RemoveValueTests/parentKeepsItsValue()",
+      "RemoveValueTests/removeNilOverride()",
+      "RemoveValueTests/removingOneKeepsOthers()",
+      "RemoveValueTests/removingUnsetKeyChangesNothing()",
+      "RemoveValueTests/writeAfterRemove()"
+    ]
+  },
+  "ancestorsignored": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/childKeepsParentAlive()",
+      "NestedContainerTests/inheritedThroughGenerations()",
+      "NestedContainerTests/laterParentWriteReachesChild()",
+      "NestedContainerTests/nearestAncestorWins()",
+      "NestedContainerTests/optionalInherited()",
+      "NestedContainerTests/siblingsAreIsolated()",
+      "NestedContainerTests/skipsUnwrittenAncestor()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/removalDelivers()",
+      "RemoveValueTests/childFallsBackToParent()",
+      "RemoveValueTests/removeNilOverride()",
+      "RemoveValueTests/removingUnsetKeyChangesNothing()"
+    ]
+  },
+  "ancestorsfirst": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/nilOverride()",
+      "NestedContainerTests/overrideStaysInChild()",
+      "NestedContainerTests/overrideWinsOverLaterParentWrite()",
+      "NestedContainerTests/siblingsAreIsolated()"
+    ]
+  },
+  "grandparentsdropped": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/inheritedThroughGenerations()",
+      "NestedContainerTests/skipsUnwrittenAncestor()",
+      "ObservationTests/grandchildReceivesRootWrite()"
+    ]
+  },
+  "parentskipped": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/childKeepsParentAlive()",
+      "NestedContainerTests/inheritedThroughGenerations()",
+      "NestedContainerTests/laterParentWriteReachesChild()",
+      "NestedContainerTests/nearestAncestorWins()",
+      "NestedContainerTests/optionalInherited()",
+      "NestedContainerTests/siblingsAreIsolated()",
+      "NestedContainerTests/skipsUnwrittenAncestor()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/removalDelivers()",
+      "RemoveValueTests/childFallsBackToParent()",
+      "RemoveValueTests/removeNilOverride()",
+      "RemoveValueTests/removingUnsetKeyChangesNothing()"
+    ]
+  },
+  "missingasnil": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerTests/optionalInherited()",
+      "RemoveValueTests/removeNilOverride()"
+    ]
+  },
+  "removenothing": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "ObservationTests/removalDelivers()",
+      "RemoveValueTests/childFallsBackToParent()",
+      "RemoveValueTests/removeNilOverride()",
+      "RemoveValueTests/removingOneKeepsOthers()",
+      "RemoveValueTests/rootFallsBackToDefault()"
+    ]
+  },
+  "removeall": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "RemoveValueTests/removingOneKeepsOthers()"
+    ]
+  },
+  "containerremovedropped": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "ObservationTests/removalDelivers()",
+      "RemoveValueTests/childFallsBackToParent()",
+      "RemoveValueTests/removeNilOverride()",
+      "RemoveValueTests/removingOneKeepsOthers()",
+      "RemoveValueTests/rootFallsBackToDefault()"
+    ]
+  },
+  "writetellsnoone": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/observerWrites()",
+      "ObservationTests/propertyOverTwoKeys()",
+      "ObservationTests/receivesWritesInOrder()",
+      "ObservationTests/twoObservers()"
+    ]
+  },
+  "removaltellsnoone": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/removalDelivers()"
+    ]
+  },
+  "unsetremovaltells": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/removingUnsetKeyIsSilent()"
+    ]
+  },
+  "overridehidesnothing": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/middleOverrideHidesRootWrite()",
+      "ObservationTests/overrideHidesParentWrite()"
+    ]
+  },
+  "sourcenotfound": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/observerWrites()",
+      "ObservationTests/propertyOverTwoKeys()",
+      "ObservationTests/receivesWritesInOrder()",
+      "ObservationTests/removalDelivers()",
+      "ObservationTests/twoObservers()"
+    ]
+  },
+  "notdelivered": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/observerWrites()",
+      "ObservationTests/propertyOverTwoKeys()",
+      "ObservationTests/receivesWritesInOrder()",
+      "ObservationTests/removalDelivers()",
+      "ObservationTests/twoObservers()"
+    ]
+  },
+  "registeredhereonly": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()"
+    ]
+  },
+  "cancelkeepsobserver": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/cancelStopsInheritedChanges()",
+      "ObservationTests/cancelTwice()",
+      "ObservationTests/releaseStops()"
+    ]
+  },
+  "releasekeepsobserver": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/releaseStops()"
+    ]
+  },
+  "cancelstopsnothing": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/cancelStopsInheritedChanges()",
+      "ObservationTests/cancelTwice()",
+      "ObservationTests/releaseStops()"
+    ]
+  },
+  "deliveredtwice": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/propertyOverTwoKeys()"
+    ]
+  },
+  "readkeysunrecorded": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ObservationTests/cancelOneOfTwo()",
+      "ObservationTests/cancelStops()",
+      "ObservationTests/childReceivesParentWrite()",
+      "ObservationTests/grandchildReceivesRootWrite()",
+      "ObservationTests/observerWrites()",
+      "ObservationTests/propertyOverTwoKeys()",
+      "ObservationTests/receivesWritesInOrder()",
+      "ObservationTests/removalDelivers()",
+      "ObservationTests/twoObservers()"
+    ]
+  },
+  "childdropped": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "NestedContainerPropertyTests/matchesReference()",
+      "NestedContainerPropertyTests/seededMatchesReference()",
+      "NestedContainerTests/nearestAncestorWins()",
+      "NestedContainerTests/nilOverride()",
+      "NestedContainerTests/overrideStaysInChild()",
+      "NestedContainerTests/overrideWinsOverLaterParentWrite()",
+      "NestedContainerTests/siblingsAreIsolated()",
+      "NestedContainerTests/skipsUnwrittenAncestor()",
+      "RemoveValueTests/childKeepsItsOverride()",
+      "RemoveValueTests/removingUnsetKeyChangesNothing()"
+    ]
+  }
+}

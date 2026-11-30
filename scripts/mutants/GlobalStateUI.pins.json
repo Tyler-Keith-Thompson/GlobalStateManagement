@@ -1,0 +1,37 @@
+{
+  "revisionunread": {
+    "//Tests/GlobalStateUITests:GlobalStateUITests": [
+      "RedrawTests/followsNewContainer()",
+      "RedrawTests/otherViewsKeepTheirBodies()"
+    ]
+  },
+  "nevertracked": {
+    "//Tests/GlobalStateUITests:GlobalStateUITests": [
+      "RedrawTests/followsNewContainer()",
+      "RedrawTests/otherViewsKeepTheirBodies()"
+    ]
+  },
+  "revisionuntracked": {
+    "//Tests/GlobalStateUITests:GlobalStateUITests": [
+      "RedrawTests/followsNewContainer()",
+      "RedrawTests/otherViewsKeepTheirBodies()"
+    ]
+  },
+  "neverresubscribed": {
+    "//Tests/GlobalStateUITests:GlobalStateUITests": [
+      "RedrawTests/followsNewContainer()"
+    ]
+  },
+  "containerignored": {
+    "//Tests/GlobalStateUITests:GlobalStateUITests": [
+      "GlobalStateValueTests/innerContainerWins()",
+      "GlobalStateValueTests/readsChildOverride()",
+      "GlobalStateValueTests/readsGivenContainer()",
+      "GlobalStateValueTests/readsInheritedValue()",
+      "RedrawTests/redrawsOnBackgroundWrite()",
+      "RedrawTests/redrawsOnInheritedWrite()",
+      "RedrawTests/redrawsOnWrite()",
+      "RetryLimitBadgeSnapshotTests/badgeFromContainer(colorScheme:)"
+    ]
+  }
+}
