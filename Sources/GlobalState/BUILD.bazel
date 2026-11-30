@@ -10,6 +10,7 @@ swift_library(
     module_name = "GlobalState",
     deps = [
         "@swiftpkg_swift_log//:Logging",
+        "@swiftpkg_dependencyinjection//:DependencyInjection",
     ],
     visibility = ["//visibility:public"],
 )

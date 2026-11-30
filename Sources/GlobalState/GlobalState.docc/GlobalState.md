@@ -23,3 +23,8 @@ observe them.
 
 - ``GlobalStateContainer``
 - ``GlobalStateObservation``
+
+### Resolving the container and testing
+
+- ``DependencyInjection/Container/globalStateContainer``
+- ``DependencyInjection/TestDefaults/globalState``

@@ -39,6 +39,8 @@ TEST_SUPPORT = f"{PROJECT}TestSupport"
 PACKAGES = [
     # The core's debug logging of writes and removals.
     ("swift-log", "https://github.com/apple/swift-log", "1.17.2"),
+    # The current GlobalStateContainer as a factory, so each test gets its own in withTestContainer.
+    ("dependencyinjection", "https://github.com/Tyler-Keith-Thompson/DependencyInjection", "1.0.30"),
     # Tests only: property checks with shrinking, for Swift Testing.
     ("swift-property-based", "https://github.com/x-sheep/swift-property-based", "2.0.1"),
     # Tests only: seeded generators and draws that reproduce on every platform.
@@ -140,7 +142,7 @@ MOCKING = "mockable/Mockable"
 # (name, group, description, dependencies)
 MODULES = [
     # Core
-    ("GlobalState", "Core", "Keys, GlobalStateValues and GlobalStateContainer: nested containers you read, write and observe.", ["swift-log/Logging"]),
+    ("GlobalState", "Core", "Keys, GlobalStateValues and GlobalStateContainer: nested containers you read, write and observe.", ["swift-log/Logging", "dependencyinjection/DependencyInjection"]),
     # SwiftUI
     ("GlobalStateUI", "SwiftUI", "GlobalStateValue and globalStateContainer(_:): SwiftUI views reading global state from a container in their environment.", ["GlobalState"]),
 ]
@@ -245,7 +247,7 @@ EXECUTABLES = [
 # Test targets. SwiftPM rejects a target with no sources, so list a target only once its directory
 # holds tests. (name, dependencies)
 TEST_TARGETS = [
-    ("GlobalStateTests", ["GlobalState", TEST_SUPPORT, "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
+    ("GlobalStateTests", ["GlobalState", TEST_SUPPORT, "dependencyinjection/DependencyInjection", "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
     (f"{PROJECT}Tests", [PROJECT]),
     # Its own process: swift-log's handler is bootstrapped once per process, before any container
     # logs, which other targets' tests would do first.

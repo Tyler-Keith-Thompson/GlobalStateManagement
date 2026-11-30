@@ -48,13 +48,14 @@ let products: [Product] = [
 
 let dependencies: [Package.Dependency] = [
     .package(url: "https://github.com/apple/swift-log", from: "1.17.2"),
+    .package(url: "https://github.com/Tyler-Keith-Thompson/DependencyInjection", from: "1.0.30"),
     .package(url: "https://github.com/x-sheep/swift-property-based", from: "2.0.1"),
     .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", .upToNextMinor(from: "0.0.1")),
 ] + appleOnlyDependencies
 
 let targets: [Target] = [
     // Core
-    .target(name: "GlobalState", dependencies: [.product(name: "Logging", package: "swift-log")], exclude: bazelFiles),
+    .target(name: "GlobalState", dependencies: [.product(name: "Logging", package: "swift-log"), .product(name: "DependencyInjection", package: "dependencyinjection")], exclude: bazelFiles),
     // SwiftUI
     .target(name: "GlobalStateUI", dependencies: ["GlobalState"], exclude: bazelFiles),
 
@@ -64,13 +65,13 @@ let targets: [Target] = [
     // Shared fixtures (data only) for every test target.
     .target(name: "GlobalStateManagementTestSupport", path: "Tests/GlobalStateManagementTestSupport", exclude: bazelFiles),
 
-    .testTarget(name: "GlobalStateTests", dependencies: ["GlobalState", "GlobalStateManagementTestSupport", .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], exclude: testExcludes(["BUILD.bazel", "Performance"], wasi: [])),
+    .testTarget(name: "GlobalStateTests", dependencies: ["GlobalState", "GlobalStateManagementTestSupport", .product(name: "DependencyInjection", package: "dependencyinjection"), .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], exclude: testExcludes(["BUILD.bazel", "Performance"], wasi: [])),
     .testTarget(name: "GlobalStateManagementTests", dependencies: ["GlobalStateManagement"], exclude: testExcludes(bazelFiles, wasi: [])),
     .testTarget(name: "GlobalStateLoggingTests", dependencies: ["GlobalState", .product(name: "Logging", package: "swift-log")], exclude: testExcludes(bazelFiles, wasi: [])),
     .testTarget(name: "GlobalStateUITests", dependencies: ["GlobalStateUI", "GlobalState"] + appleOnly(.product(name: "ViewInspector", package: "viewinspector", condition: .when(platforms: applePlatforms)), .product(name: "SnapshotTesting", package: "swift-snapshot-testing", condition: .when(platforms: applePlatforms)), .product(name: "IssueReportingTestSupport", package: "xctest-dynamic-overlay", condition: .when(platforms: applePlatforms))), exclude: testExcludes(["BUILD.bazel", "__Snapshots__"], wasi: [])),
 
     // Speed-reliant tests, split from the target of the same module (PERFORMANCE_TESTS in scripts/modules.py).
-    .testTarget(name: "GlobalStatePerformanceTests", dependencies: ["GlobalState", "GlobalStateManagementTestSupport", .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], path: "Tests/GlobalStateTests/Performance", exclude: testExcludes([], wasi: [])),
+    .testTarget(name: "GlobalStatePerformanceTests", dependencies: ["GlobalState", "GlobalStateManagementTestSupport", .product(name: "DependencyInjection", package: "dependencyinjection"), .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], path: "Tests/GlobalStateTests/Performance", exclude: testExcludes([], wasi: [])),
 ]
 
 let package = Package(

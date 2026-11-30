@@ -15,6 +15,8 @@ TESTS = ["GlobalStateTests", "GlobalStateLoggingTests"]
 V = "GlobalStateValues.swift"
 C = "GlobalStateContainer.swift"
 O = "GlobalStateObservation.swift"
+D = "Container+GlobalStateContainer.swift"
+T = "TestDefaults+GlobalState.swift"
 
 MUTANTS = [
     Mutant("defaulttraps", V, "return Key.defaultValue", "fatalError()", mode="stmt"),
@@ -48,4 +50,7 @@ MUTANTS = [
     Mutant("emptyremovallogs", C, "!removed.isEmpty", "true"),
     Mutant("containersunnamed", C, '"0x" + String(UInt(bitPattern: ObjectIdentifier(self).hashValue), radix: 16)', '"0x0"'),
     Mutant("childdropped", C, "return own.inheriting(from: ancestors)", "return GlobalStateValues().inheriting(from: ancestors)", mode="stmt"),
+    Mutant("productionrootunique", D, ".cached", "Scope.unique", nth=0),
+    Mutant("productionrootshared", D, ".cached", "Scope.shared", nth=0),
+    Mutant("notestdefault", T, "TestDefault {\n            Container.globalStateContainer.testValue { GlobalStateContainer() }\n        }", "TestDefaults {}", mode="stmt"),
 ]
