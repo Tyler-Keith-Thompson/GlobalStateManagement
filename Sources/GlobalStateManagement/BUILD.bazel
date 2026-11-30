@@ -10,7 +10,7 @@ swift_library(
     module_name = "GlobalStateManagement",
     deps = [
         "//Sources/GlobalState",
-        "//Sources/GreetingsUI",
+        "//Sources/GlobalStateUI",
     ],
     visibility = ["//visibility:public"],
 )
@@ -22,7 +22,7 @@ docc_archive(
     catalog = glob(["*.docc/**"], allow_empty = True),
     deps = [
         "//Sources/GlobalState:GlobalStateDocumentation",
-        "//Sources/GreetingsUI:GreetingsUIDocumentation",
+        "//Sources/GlobalStateUI:GlobalStateUIDocumentation",
     ],
     tags = ["manual"],
     visibility = ["//visibility:public"],

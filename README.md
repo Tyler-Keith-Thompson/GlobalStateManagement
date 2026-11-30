@@ -55,7 +55,7 @@ print(values.retryLimit)  // 3: nobody has set it, so it reads as its default
 | Module | Holds |
 |---|---|
 | `GlobalState` | `GlobalStateKey` and `GlobalStateValues`: state declared by key and read by key path |
-| `GreetingsUI` | `GreetingCard`: a SwiftUI view of a greeting, on macOS and iOS |
+| `GlobalStateUI` | `GlobalStateValue` and `globalStateContainer(_:)`: SwiftUI views reading state from a container |
 
 ## Development
 

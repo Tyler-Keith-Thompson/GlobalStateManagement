@@ -70,7 +70,7 @@ NON_WASI_PACKAGES = []
 # Test targets with nothing to run off Apple platforms (all their tests under `#if os(macOS)`), by
 # name. Bazel runs them on macOS alone: elsewhere they are incompatible, so `bazel test //...` skips
 # them, where a test binary that ran no tests would fail. SwiftPM still builds them, empty, on Linux.
-APPLE_ONLY_TESTS = ["GreetingsUITests"]
+APPLE_ONLY_TESTS = ["GlobalStateUITests"]
 
 # Test targets that also run in the iOS simulator, by name: tests of a module every platform builds
 # that holds code for UIKit alone (`#if canImport(UIKit)`). Each stays in Package.swift and keeps
@@ -137,8 +137,8 @@ MOCKING = "mockable/Mockable"
 MODULES = [
     # Core
     ("GlobalState", "Core", "GlobalStateKey and GlobalStateValues: state declared by key, read by key path, with a default for every key.", []),
-    # Example
-    ("GreetingsUI", "Example", "GreetingCard: a SwiftUI view of a greeting, on macOS and iOS. Replace with the first real view module.", []),
+    # SwiftUI
+    ("GlobalStateUI", "SwiftUI", "GlobalStateValue and globalStateContainer(_:): SwiftUI views reading global state from a container in their environment.", ["GlobalState"]),
 ]
 
 # Modules only iOS builds: SwiftUI views and what they draw with. Bazel builds them for the
@@ -243,7 +243,7 @@ EXECUTABLES = [
 TEST_TARGETS = [
     ("GlobalStateTests", ["GlobalState", TEST_SUPPORT, "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
     (f"{PROJECT}Tests", [PROJECT]),
-    ("GreetingsUITests", ["GreetingsUI", "viewinspector/ViewInspector", "swift-snapshot-testing/SnapshotTesting", "xctest-dynamic-overlay/IssueReportingTestSupport"]),
+    ("GlobalStateUITests", ["GlobalStateUI", "GlobalState", "viewinspector/ViewInspector"]),
 ]
 
 # Executables a test target runs as child processes, by test target name, each by name from

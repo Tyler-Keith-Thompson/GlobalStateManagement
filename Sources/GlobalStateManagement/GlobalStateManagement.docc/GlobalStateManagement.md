@@ -29,4 +29,4 @@ print(values.retryLimit)  // 3: nobody has set it, so it reads as its default
 ### Modules
 
 - ``/GlobalState``
-- ``/GreetingsUI``
+- ``/GlobalStateUI``

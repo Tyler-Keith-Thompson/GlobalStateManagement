@@ -3,19 +3,25 @@
 load("//tools:docc.bzl", "docc_archive")
 load("//tools:swift_rules.bzl", "swift_library")
 
-# GreetingCard: a SwiftUI view of a greeting, on macOS and iOS. Replace with the first real view module.
+# GlobalStateValue and globalStateContainer(_:): SwiftUI views reading global state from a container in their environment.
 swift_library(
-    name = "GreetingsUI",
+    name = "GlobalStateUI",
     srcs = glob(["**/*.swift"]),
-    module_name = "GreetingsUI",
+    module_name = "GlobalStateUI",
+    deps = [
+        "//Sources/GlobalState",
+    ],
     visibility = ["//visibility:public"],
 )
 
 # The module's DocC archive, merged into //:docs. `manual` keeps it out of `bazel build //...`.
 docc_archive(
-    name = "GreetingsUIDocumentation",
-    module = ":GreetingsUI",
+    name = "GlobalStateUIDocumentation",
+    module = ":GlobalStateUI",
     catalog = glob(["*.docc/**"], allow_empty = True),
+    deps = [
+        "//Sources/GlobalState:GlobalStateDocumentation",
+    ],
     tags = ["manual"],
     visibility = ["//visibility:public"],
 )

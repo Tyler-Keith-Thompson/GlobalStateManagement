@@ -22,8 +22,8 @@ Sources/<Module>/                One directory per module, each with a generated
 Sources/GlobalStateManagement/             Umbrella module (@_exported imports) and the landing DocC catalog
 Plugins/<Plugin>/                SwiftPM command plugins (PLUGINS in scripts/modules.py); Bazel builds none
 Tests/<Module>Tests/             One test target per module; Performance/ holds speed-reliant tests
-Sources/GreetingsUI/             GreetingCard, a SwiftUI view of a Greeting for macOS and iOS
-Tests/GreetingsUITests/          Its ViewInspector and snapshot tests, run on the Mac; __Snapshots__ the references
+Sources/GlobalStateUI/           GlobalStateValue: SwiftUI views reading state from a container in their environment
+Tests/GlobalStateUITests/        Its ViewInspector tests, through views of their own, run on the Mac
 tools/lint.bzl                   `just lint`: SwiftLint (.swiftlint.yml) and a11y-check over first-party targets
 Tests/GlobalStateManagementTests/          The README examples, verbatim
 Tests/GlobalStateManagementTestSupport/    Shared test fixtures (data only)
@@ -108,8 +108,9 @@ CI runs the same script in `.github/workflows/WASI.yml`.
 
 ## Views
 
-Some modules hold SwiftUI views. The template's example is `GreetingsUI` (`GreetingCard`, a view
-of a `Greeting`), to be replaced by the project's first real view module. View modules are ordinary
+Some modules hold SwiftUI views. Here that's `GlobalStateUI`, which holds no views of its own:
+`GlobalStateValue` is a property wrapper views read state through, and its tests declare the views
+they host, with their `Inspection` hook. View modules are ordinary
 library modules: in `MODULES` and Package.swift, and in the umbrella module when the package has
 one, built for macOS by Bazel and for every platform by SwiftPM.
 

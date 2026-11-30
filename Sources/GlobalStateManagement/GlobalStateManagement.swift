@@ -3,4 +3,4 @@
 // Umbrella: `import GlobalStateManagement` imports every module.
 
 @_exported import GlobalState
-@_exported import GreetingsUI
+@_exported import GlobalStateUI
