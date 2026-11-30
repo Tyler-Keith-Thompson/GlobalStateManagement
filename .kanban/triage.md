@@ -1,0 +1,69 @@
+# GlobalStateManagement: triage charter
+
+## What it is
+A Swift library for global state, modeled loosely on SwiftUI's environment. Values are declared by
+key, read from anywhere, observed as they change, and held in nested containers so a child scope
+inherits its parent's state and can override it, in SwiftUI or out of it. It is built for a core
+that any Swift platform can use, with framework support added as separate modules on top.
+
+## In scope
+- The core: keys, default values, reading, writing and observing values.
+- Nested containers: a parent-to-child hierarchy with inheritance and overrides, usable without
+  SwiftUI (command-line tools, servers, tests).
+- Scoping: which container is current for a piece of code, and how a child scope is opened.
+- Thread safety of the core without actors (`Mutex`, `Atomic`).
+- A SwiftUI module: reading values in views, and views redrawing when the values they read change.
+- Test support for adopters: isolating state per test, setting values for a test.
+- Docs (README, DocC), tests, mutation specs and WASI runs for all of the above.
+
+## Not in scope
+- N1. Actors in the core API or implementation. The owner's experience is that actors cause
+  trouble with Swift 6 here. Shared state goes behind `Mutex`; a framework module may use
+  `@MainActor` only where that framework requires it (SwiftUI views).
+- N2. Importing SwiftUI, UIKit, AppKit, Combine or any other UI or Apple-only framework in the core
+  module. The core is framework and platform agnostic; framework glue lives in its own module.
+- N4. Platform-specific behavior in the core. The core builds and passes its tests on macOS,
+  Linux and wasm32-wasi; anything needing one platform goes in a framework module.
+
+## Rules a request must fit
+- The core's public API must work without a UI framework: a request that only makes sense in
+  SwiftUI belongs to the SwiftUI module.
+- A request that adds a dependency to the core must say why the standard library, Foundation,
+  Synchronization or the owner's own libraries (DependencyInjection, Afluent) don't cover it.
+- Value types for public types (AGENTS.md house rules); mutation through clearly named methods.
+- Tests follow AGENTS.md: Swift Testing, deterministic concurrency, no sleeps, no test-only hooks.
+- A SwiftUI request must come with a view test that shows the redraw or the read it claims.
+
+## Belongs elsewhere
+- A bug or missing feature in dependency injection itself (factories, containers, scopes) →
+  DependencyInjection (github.com/Tyler-Keith-Thompson/DependencyInjection), filed in its project.
+- A problem with the build, CI, `scripts/modules.py`'s generator or template machinery →
+  ProjectTemplate.
+- Async pipelines (retry, debounce, sharing a request) → Afluent.
+
+## Kinds, labels and Ready
+- feature: new API or behavior. docs: README, DocC or AGENTS.md only. bug: behavior that
+  contradicts the docs or tests. friction: something awkward for an agent or adopter (an API that
+  took several tries, a misleading error).
+- Ready means the item names the module it touches, the behavior wanted and acceptance criteria a
+  test or command can show. An item that depends on an open question below is not Ready until
+  that question is answered.
+
+## Decisions
+- D1. "Use an actor for the store" → no (N1); `Mutex` from Synchronization.
+- D2. "Add SwiftUI or Combine conveniences to the core" → no (N2); put them in the SwiftUI module,
+  or a new framework module.
+- D3. Nested containers follow DependencyInjection's model: a child sees its parent's values and
+  overrides them, and an override never leaks up to the parent.
+
+## Open questions
+- Should the core depend on DependencyInjection (its `Container` and context propagation), or stay free of it with an optional bridge module, or not use it at all?
+- How does code find the current container outside SwiftUI: task-local values that follow structured concurrency, an explicit container passed around, or both?
+- What does the core's change notification look like: an `AsyncSequence` per key, callbacks, the Observation framework (`@Observable`/`withObservationTracking`), or a mix?
+- Who may write a value: anyone holding the key path, or only the module that declares it (an `internal(set)`-style restriction), and is writing deliberately awkward?
+- Must every stored value be `Sendable`, and how are non-`Sendable` values handled, if at all?
+- In SwiftUI, does the library bridge into SwiftUI's own `EnvironmentValues` (so `@Environment` reads it), offer its own property wrapper, or both?
+- How does a SwiftUI view hierarchy map onto nested containers: does each `.environment`-style override in a view create a child container?
+- On which thread or executor do SwiftUI redraws and other observers get notified, given the core avoids actors and SwiftUI is main-actor?
+- Are framework modules beyond SwiftUI wanted (UIKit, AppKit, a server framework), and which first?
+- Is persistence of values (UserDefaults, files) in scope, or only in-memory state?
