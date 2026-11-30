@@ -28,6 +28,8 @@ import Synchronization
 /// screen.set(\.retryLimit, to: 1)
 /// screen[\.retryLimit]  // 1
 /// app[\.retryLimit]     // 5
+/// screen.removeValue(at: \.retryLimit)
+/// screen[\.retryLimit]  // 5, from app again
 /// ```
 public final class GlobalStateContainer: Sendable {
     // A Mutex rather than an actor: actors have caused trouble with Swift 6 in this project, and
@@ -74,6 +76,18 @@ public final class GlobalStateContainer: Sendable {
     /// - Complexity: O(1) on average.
     public func set<Value: Sendable>(_ keyPath: WritableKeyPath<GlobalStateValues, Value>, to value: Value) {
         values.withLock { $0[keyPath: keyPath] = value }
+    }
+
+    /// Drops this container's own value at `keyPath`, so reads here fall back to the nearest
+    /// ancestor's value, or to the key's default in a container without a parent.
+    ///
+    /// Removing a key this container never wrote changes nothing. Ancestors and children keep
+    /// their own values.
+    ///
+    /// - Parameter keyPath: The property of ``GlobalStateValues`` that writes the key.
+    /// - Complexity: O(1) on average.
+    public func removeValue<Value: Sendable>(at keyPath: WritableKeyPath<GlobalStateValues, Value>) {
+        values.withLock { $0.removeValue(at: keyPath) }
     }
 }
 

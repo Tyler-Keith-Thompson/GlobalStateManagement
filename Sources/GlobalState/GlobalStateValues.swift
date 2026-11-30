@@ -37,7 +37,8 @@ public struct GlobalStateValues: Sendable {
         get {
             let id = ObjectIdentifier(key)
             for level in [storage] + inherited {
-                if let value = level[id] as? Key.Value {
+                // Unwrap the entry before the cast: a missing entry cast to an optional Value would read as nil.
+                if let value = level[id].flatMap({ $0 as? Key.Value }) {
                     return value
                 }
             }
@@ -55,5 +56,20 @@ extension GlobalStateValues {
         var copy = self
         copy.inherited = [ancestor.storage] + ancestor.inherited
         return copy
+    }
+}
+
+extension GlobalStateValues {
+    /// Drops the value written at `keyPath`, so the key reads from the ancestors again, or as its
+    /// default.
+    ///
+    /// The key is found by writing through `keyPath` into empty values and seeing which key the
+    /// write lands on, since a key path doesn't name the key its property reads.
+    mutating func removeValue<Value>(at keyPath: WritableKeyPath<GlobalStateValues, Value>) {
+        var probe = GlobalStateValues()
+        probe[keyPath: keyPath] = probe[keyPath: keyPath]
+        for id in probe.storage.keys {
+            storage.removeValue(forKey: id)
+        }
     }
 }

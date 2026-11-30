@@ -25,5 +25,9 @@ MUTANTS = [
     Mutant("ancestorsfirst", V, "[storage] + inherited", "inherited + [storage]"),
     Mutant("grandparentsdropped", V, "[ancestor.storage] + ancestor.inherited", "[ancestor.storage]"),
     Mutant("parentskipped", V, "[ancestor.storage] + ancestor.inherited", "ancestor.inherited"),
+    Mutant("missingasnil", V, "level[id].flatMap({ $0 as? Key.Value })", "level[id] as? Key.Value"),
+    Mutant("removenothing", V, "storage.removeValue(forKey: id)", "", mode="stmt"),
+    Mutant("removeall", V, "storage.removeValue(forKey: id)", "storage.removeAll()", mode="stmt"),
+    Mutant("containerremovedropped", C, "$0.removeValue(at: keyPath)", "_ = $0", mode="stmt"),
     Mutant("childdropped", C, "return own.inheriting(from: parent.resolvedValues)", "return parent.resolvedValues", mode="stmt"),
 ]

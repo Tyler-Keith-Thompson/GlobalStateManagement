@@ -79,6 +79,28 @@ struct NestedContainerTests {
         #expect(child[\.nestedRetryLimit] == expected)
     }
 
+    @Test("A child inherits its parent's value for an optional key")
+    func optionalInherited() {
+        let parent = GlobalStateContainer()
+        let child = GlobalStateContainer(parent: parent)
+        let expected: String? = "Ada"
+
+        parent.set(\.nestedUserName, to: expected)
+
+        #expect(child[\.nestedUserName] == expected)
+    }
+
+    @Test("A child's nil override hides the parent's value")
+    func nilOverride() {
+        let parent = GlobalStateContainer()
+        let child = GlobalStateContainer(parent: parent)
+        parent.set(\.nestedUserName, to: "Ada")
+
+        child.set(\.nestedUserName, to: nil)
+
+        #expect(child[\.nestedUserName] == nil)
+    }
+
     @Test("An override in one sibling is not seen by the other")
     func siblingsAreIsolated() {
         let parent = GlobalStateContainer()
@@ -146,6 +168,10 @@ private struct NestedTimeoutSecondsKey: GlobalStateKey {
     static let defaultValue = 30
 }
 
+private struct NestedUserNameKey: GlobalStateKey {
+    static let defaultValue: String? = nil
+}
+
 extension GlobalStateValues {
     fileprivate var nestedRetryLimit: Int {
         get { self[NestedRetryLimitKey.self] }
@@ -155,5 +181,10 @@ extension GlobalStateValues {
     fileprivate var nestedTimeoutSeconds: Int {
         get { self[NestedTimeoutSecondsKey.self] }
         set { self[NestedTimeoutSecondsKey.self] = newValue }
+    }
+
+    fileprivate var nestedUserName: String? {
+        get { self[NestedUserNameKey.self] }
+        set { self[NestedUserNameKey.self] = newValue }
     }
 }
