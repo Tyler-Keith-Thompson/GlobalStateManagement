@@ -16,6 +16,10 @@ extension GlobalStateValues {
     }
 }
 
+extension GlobalStateValues {
+    var isDarkTheme: Bool { themeName == "Dark" }
+}
+
 @Suite("Keys and Containers article")
 struct KeysAndContainersArticleTests {
     @Test("Nest containers")
@@ -48,6 +52,24 @@ struct KeysAndContainersArticleTests {
 
         let actual = printed.lines
         #expect(actual == expected)
+    }
+
+    @Test("Derive a value")
+    func deriveValue() {
+        let printed = Printed()
+        let expected = ["Dark: true"]
+
+        let parent = GlobalStateContainer()
+        let child = GlobalStateContainer(parent: parent)
+        let darkObservation = child.observe(\.isDarkTheme) { isDark in
+            printed.append("Dark: \(isDark)")
+        }
+        parent.set(\.themeName, to: "Dark")  // prints "Dark: true"
+        #expect(child[\.isDarkTheme])        // true
+
+        let actual = printed.lines
+        #expect(actual == expected)
+        darkObservation.cancel()
     }
 }
 

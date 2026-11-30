@@ -66,3 +66,23 @@ app.set(\.themeName, to: "Contrast")  // prints "Theme: Contrast"
 observation.cancel()
 app.set(\.themeName, to: "Light")     // prints nothing
 ```
+
+## Derive a value
+
+A get-only property on ``GlobalStateValues`` can compute a value from other keys. Read and observe
+it like any other: a container reads it from the keys it uses, and an observer of it is told each
+time a write changes one of those keys, once per write, with the newly computed value.
+
+```swift
+extension GlobalStateValues {
+    var isDarkTheme: Bool { themeName == "Dark" }
+}
+
+let parent = GlobalStateContainer()
+let child = GlobalStateContainer(parent: parent)
+let darkObservation = child.observe(\.isDarkTheme) { isDark in
+    print("Dark: \(isDark)")
+}
+parent.set(\.themeName, to: "Dark")  // prints "Dark: true"
+print(child[\.isDarkTheme])          // true
+```
