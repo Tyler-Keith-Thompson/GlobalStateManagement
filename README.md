@@ -43,18 +43,28 @@ struct RetryLimitKey: GlobalStateKey {
 }
 
 extension GlobalStateValues {
-    var retryLimit: Int { self[RetryLimitKey.self] }
+    var retryLimit: Int {
+        get { self[RetryLimitKey.self] }
+        set { self[RetryLimitKey.self] = newValue }
+    }
 }
 
-let values = GlobalStateValues()
-print(values.retryLimit)  // 3: nobody has set it, so it reads as its default
+let app = GlobalStateContainer()
+let checkout = GlobalStateContainer(parent: app)
+
+print(checkout[\.retryLimit])  // 3, the key's default
+app.set(\.retryLimit, to: 5)
+print(checkout[\.retryLimit])  // 5, inherited from app
+checkout.set(\.retryLimit, to: 1)
+print(checkout[\.retryLimit])  // 1, checkout's own override
+print(app[\.retryLimit])       // 5, app is unchanged
 ```
 
 ## Modules
 
 | Module | Holds |
 |---|---|
-| `GlobalState` | `GlobalStateKey` and `GlobalStateValues`: state declared by key and read by key path |
+| `GlobalState` | Keys, `GlobalStateValues` and `GlobalStateContainer`: nested containers you read, write and observe |
 | `GlobalStateUI` | `GlobalStateValue` and `globalStateContainer(_:)`: SwiftUI views reading state from a container |
 
 ## Development
