@@ -77,9 +77,13 @@ that any Swift platform can use, with framework support added as separate module
   write it, and a get-only property makes it read-only. Writing is one plain call
   (`container.set(\.key, to:)`) and isn't made awkward on purpose. Rejected: a separate writer
   token or capability type (a second access mechanism beside Swift's own).
+- D8. Every stored value is `Sendable` (`GlobalStateKey.Value: Sendable`), because containers are
+  read and written from any thread. A non-`Sendable` type isn't stored as it is; its owner wraps it
+  in a `Sendable` type of their own (a class holding it behind `Mutex`, say). Rejected: an
+  `@unchecked Sendable` box in the library (it would hide data races from the compiler), and
+  per-container isolation (it needs actors, against N1).
 
 ## Open questions
-- Must every stored value be `Sendable`, and how are non-`Sendable` values handled, if at all?
 - In SwiftUI, does the library bridge into SwiftUI's own `EnvironmentValues` (so `@Environment` reads it), offer its own property wrapper, or both?
 - How does a SwiftUI view hierarchy map onto nested containers: does each `.environment`-style override in a view create a child container?
 - On which thread or executor do SwiftUI redraws and other observers get notified, given the core avoids actors and SwiftUI is main-actor?
