@@ -82,9 +82,14 @@ that any Swift platform can use, with framework support added as separate module
   in a `Sendable` type of their own (a class holding it behind `Mutex`, say). Rejected: an
   `@unchecked Sendable` box in the library (it would hide data races from the compiler), and
   per-container isolation (it needs actors, against N1).
+- D9. SwiftUI views read values through the library's own property wrapper,
+  `@GlobalStateValue(\.key)`. SwiftUI's `EnvironmentValues` carries only the container
+  (`globalStateContainer`), not each value (GSM-10). Rejected: bridging each key into
+  `EnvironmentValues` so `@Environment` reads it (every key would need a SwiftUI `EnvironmentKey`
+  of its own, and a write to a container wouldn't redraw an `@Environment` reader), and offering
+  both (two ways to read one value).
 
 ## Open questions
-- In SwiftUI, does the library bridge into SwiftUI's own `EnvironmentValues` (so `@Environment` reads it), offer its own property wrapper, or both?
 - How does a SwiftUI view hierarchy map onto nested containers: does each `.environment`-style override in a view create a child container?
 - On which thread or executor do SwiftUI redraws and other observers get notified, given the core avoids actors and SwiftUI is main-actor?
 - Are framework modules beyond SwiftUI wanted (UIKit, AppKit, a server framework), and which first?
