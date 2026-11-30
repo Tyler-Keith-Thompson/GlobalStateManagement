@@ -14,8 +14,13 @@
 TESTS = ["GlobalStateUITests"]
 
 W = "GlobalStateValue.swift"
+S = "ValueSubscription.swift"
 
 MUTANTS = [
+    Mutant("revisionunread", W, "_ = subscription.revision", "", mode="stmt"),
+    Mutant("nevertracked", W, "subscription.track(keyPath, in: container)", "", mode="stmt"),
+    Mutant("mainthreadwritenotbumped", S, "MainActor.assumeIsolated { self?.revision += 1 }", "", mode="stmt"),
+    Mutant("neverresubscribed", S, "guard container !== self.container || keyPath != self.keyPath else { return }", "guard self.observation == nil else { return }", mode="stmt"),
     Mutant("containerignored", W, "return container[keyPath]", "return GlobalStateValues()[keyPath: keyPath]", mode="stmt"),
     # The mutant before this one writes a second copy of this line; the original comes after it.
     Mutant("nodefaultwithoutcontainer", W, "return GlobalStateValues()[keyPath: keyPath]", "fatalError()", mode="stmt", nth=1),

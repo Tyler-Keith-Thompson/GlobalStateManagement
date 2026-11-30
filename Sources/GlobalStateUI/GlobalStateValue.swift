@@ -23,9 +23,13 @@ public import SwiftUI
 ///
 /// A view with no container in its environment reads the key's
 /// ``/GlobalState/GlobalStateKey/defaultValue``.
+///
+/// The view is redrawn when the value its container reads there changes, whether the change is
+/// written to that container or inherited from an ancestor. Views that don't read the key aren't.
 @propertyWrapper
 public struct GlobalStateValue<Value: Sendable>: DynamicProperty {
     @Environment(\.globalStateContainer) private var container
+    @State private var subscription = ValueSubscription()
     private let keyPath: KeyPath<GlobalStateValues, Value> & Sendable
 
     /// Reads the value at `keyPath` from the environment's container.
@@ -37,11 +41,23 @@ public struct GlobalStateValue<Value: Sendable>: DynamicProperty {
 
     /// The value the environment's container reads at the key path, or the key's default when the
     /// environment has no container.
-    public var wrappedValue: Value {
+    @MainActor public var wrappedValue: Value {
+        // Read so SwiftUI tracks the subscription: a change bumps it and redraws this view.
+        _ = subscription.revision
         if let container {
             return container[keyPath]
         }
         return GlobalStateValues()[keyPath: keyPath]
+    }
+
+    /// Observes the key path in the environment's container, before SwiftUI evaluates the body.
+    public func update() {
+        // SwiftUI calls update() on the main thread, before body, but DynamicProperty doesn't
+        // declare it main-actor isolated.
+        let (subscription, keyPath, container) = (subscription, keyPath, container)
+        MainActor.assumeIsolated {
+            subscription.track(keyPath, in: container)
+        }
     }
 }
 #endif

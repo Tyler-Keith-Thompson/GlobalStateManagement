@@ -243,7 +243,7 @@ EXECUTABLES = [
 TEST_TARGETS = [
     ("GlobalStateTests", ["GlobalState", TEST_SUPPORT, "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
     (f"{PROJECT}Tests", [PROJECT]),
-    ("GlobalStateUITests", ["GlobalStateUI", "GlobalState", "viewinspector/ViewInspector"]),
+    ("GlobalStateUITests", ["GlobalStateUI", "GlobalState", "viewinspector/ViewInspector", "swift-snapshot-testing/SnapshotTesting", "xctest-dynamic-overlay/IssueReportingTestSupport"]),
 ]
 
 # Executables a test target runs as child processes, by test target name, each by name from
