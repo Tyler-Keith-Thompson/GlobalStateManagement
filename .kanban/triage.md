@@ -61,9 +61,13 @@ that any Swift platform can use, with framework support added as separate module
   optional bridge module (a second way to find the container, and tests would need their own
   isolation), and no DI at all (it would mean writing scoping and test isolation that DI already
   has). A request to drop the dependency or move it into a bridge module contradicts D4.
+- D5. Code outside SwiftUI finds the current container by resolving the `globalStateContainer`
+  factory from DependencyInjection (D4), and DI's own scoping (`withTestContainer`, its context
+  propagation) decides which container a task sees. Code may also pass a `GlobalStateContainer`
+  explicitly or make children of one. Rejected: a task-local of this library's own (a second
+  scoping mechanism beside DI's), and explicit passing only (no way to reach state from deep code).
 
 ## Open questions
-- How does code find the current container outside SwiftUI: task-local values that follow structured concurrency, an explicit container passed around, or both?
 - What does the core's change notification look like: an `AsyncSequence` per key, callbacks, the Observation framework (`@Observable`/`withObservationTracking`), or a mix?
 - Who may write a value: anyone holding the key path, or only the module that declares it (an `internal(set)`-style restriction), and is writing deliberately awkward?
 - Must every stored value be `Sendable`, and how are non-`Sendable` values handled, if at all?
