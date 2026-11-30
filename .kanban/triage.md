@@ -99,7 +99,10 @@ that any Swift platform can use, with framework support added as separate module
   (owner's feedback on GSM-11: "it should be using a mutex. So it shouldn't matter what thread").
   Rejected: delivering on the main actor or a queue (it adds a hop and an ordering question to
   every write, and the core has no executor of its own).
+- D12. SwiftUI is the only framework module planned. A request for another (UIKit, AppKit, a
+  server framework) is in scope as a new module beside `GlobalStateUI`, built on the core's
+  `observe(_:onChange:)` as D2 says, once a request names the framework and what it needs.
+  Rejected: building UIKit or AppKit modules ahead of a request (code nobody uses yet).
 
 ## Open questions
-- Are framework modules beyond SwiftUI wanted (UIKit, AppKit, a server framework), and which first?
 - Is persistence of values (UserDefaults, files) in scope, or only in-memory state?
