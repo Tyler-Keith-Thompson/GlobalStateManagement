@@ -27,7 +27,7 @@ public import SwiftUI
 /// The view is redrawn when the value its container reads there changes, whether the change is
 /// written to that container or inherited from an ancestor. Views that don't read the key aren't.
 @propertyWrapper
-public struct GlobalStateValue<Value: Sendable>: DynamicProperty {
+public struct GlobalStateValue<Value>: DynamicProperty {
     @Environment(\.globalStateContainer) private var container
     @State private var subscription = ValueSubscription()
     private let keyPath: KeyPath<GlobalStateValues, Value> & Sendable

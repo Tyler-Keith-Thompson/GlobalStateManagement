@@ -20,7 +20,7 @@ final class ValueSubscription: Observable, Sendable {
     }
 
     /// Observes `keyPath` in `container`, replacing what was observed before unless it's the same.
-    func track(_ keyPath: KeyPath<GlobalStateValues, some Sendable> & Sendable, in container: GlobalStateContainer?) {
+    func track(_ keyPath: KeyPath<GlobalStateValues, some Any> & Sendable, in container: GlobalStateContainer?) {
         let isNew = state.withLock { container !== $0.container || keyPath != $0.keyPath }
         guard isNew else { return }
         let observation = container?.observe(keyPath) { [weak self] _ in self?.changed() }

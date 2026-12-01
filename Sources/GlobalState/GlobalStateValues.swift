@@ -1,5 +1,10 @@
 import Synchronization
 
+// @unchecked: values of any type are stored (charter D8, changed on GSM-30), so the compiler can't
+// prove the storage Sendable. The storage is a copy-on-write value only mutated through `inout`
+// under a container's lock; what a non-Sendable value refers to is its owner's to synchronize, as
+// GlobalStateKey.Value documents. A Sendable key's value keeps the compiler's checks wherever the
+// caller uses it.
 /// The values in global state, read and written by key.
 ///
 /// Each ``GlobalStateKey`` adds a computed property to this type, so a value is named by key path
@@ -15,12 +20,12 @@ import Synchronization
 ///
 /// `GlobalStateValues` is a value: a copy keeps the values it had when it was made. To share
 /// values between callers, keep them in a ``GlobalStateContainer``.
-public struct GlobalStateValues: Sendable {
+public struct GlobalStateValues: @unchecked Sendable {
     // Keyed by the key's type, holding a `Key.Value`: only the typed subscript below writes here.
-    private var storage: [ObjectIdentifier: any Sendable] = [:]
+    private var storage: [ObjectIdentifier: Any] = [:]
     // The storage of each ancestor container, nearest first, read when `storage` lacks a key. An
     // array of dictionaries, not a merged dictionary, so a read copies no ancestor's entries.
-    private var inherited: [[ObjectIdentifier: any Sendable]] = []
+    private var inherited: [[ObjectIdentifier: Any]] = []
     // Set only on the empty values `keys(readBy:)` reads through, to learn which keys a key
     // path's property reads.
     private var readKeys: KeyLog?

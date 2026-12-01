@@ -21,8 +21,17 @@
 public protocol GlobalStateKey {
     /// The type of the value stored under this key.
     ///
-    /// Global state is read from any thread, so its values must be `Sendable`.
-    associatedtype Value: Sendable
+    /// Any type may be stored. Containers are read and written from any thread, and the library
+    /// keeps its own storage safe: every read and write of a container happens under its lock,
+    /// and a read returns a copy of what is stored.
+    ///
+    /// A `Sendable` value needs nothing more. For a value that isn't `Sendable`, the compiler
+    /// can't check how it crosses threads, so the caller must: a value type's copy is safe to use
+    /// on the thread that read it, while a reference type (a class) that two threads reach
+    /// through global state is shared, and its owner must synchronize it (its state behind a
+    /// `Mutex`, say) or keep every use on one thread or actor.
+    /// ``GlobalStateContainer/values(at:)`` streams `Sendable` values only.
+    associatedtype Value
 
     /// The value read under this key when nobody has set one.
     static var defaultValue: Value { get }

@@ -19,7 +19,7 @@ extension GlobalStateContainer {
     /// - Parameter keyPath: The property of ``GlobalStateValues`` that reads the key.
     /// - Returns: The value at `keyPath`.
     /// - Complexity: O(1) on the root, which has no ancestors, plus the resolution.
-    public static subscript<Value: Sendable>(keyPath: KeyPath<GlobalStateValues, Value>) -> Value {
+    public static subscript<Value>(keyPath: KeyPath<GlobalStateValues, Value>) -> Value {
         Container.globalStateContainer()[keyPath]
     }
 
@@ -38,7 +38,7 @@ extension GlobalStateContainer {
     ///   - keyPath: The property of ``GlobalStateValues`` that writes the key.
     ///   - value: The value to store.
     /// - Complexity: O(1) on average, plus one read per observer told, plus the resolution.
-    public static func set<Value: Sendable>(_ keyPath: WritableKeyPath<GlobalStateValues, Value>, to value: Value) {
+    public static func set<Value>(_ keyPath: WritableKeyPath<GlobalStateValues, Value>, to value: Value) {
         Container.globalStateContainer().set(keyPath, to: value)
     }
 }

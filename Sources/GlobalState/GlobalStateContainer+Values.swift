@@ -4,7 +4,9 @@ import Synchronization
 // Named `values(at:)`: `values` is the familiar name for a stream of a source's values (Combine's
 // `Publisher.values`, AsyncAlgorithms' and Observation's async sequences), and `at:` matches
 // `removeValue(at:)`. Rejected: `publisher(for:)`, which promises Combine, and `stream(of:)`, which
-// names the mechanism rather than what it yields.
+// names the mechanism rather than what it yields. It keeps `Value: Sendable`, unlike the rest of
+// the container: Afluent's subject requires it, and a stream hands each value to whichever task
+// iterates, a real crossing that observe's synchronous callback doesn't make.
 extension GlobalStateContainer {
     /// The value at `keyPath`, then each later change to it, as an asynchronous sequence.
     ///

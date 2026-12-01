@@ -70,7 +70,7 @@ public final class GlobalStateContainer: Sendable {
     /// - Parameter keyPath: The property of ``GlobalStateValues`` that reads the key.
     /// - Returns: The value at `keyPath`.
     /// - Complexity: O(*d*), where *d* is the number of ancestors.
-    public subscript<Value: Sendable>(keyPath: KeyPath<GlobalStateValues, Value>) -> Value {
+    public subscript<Value>(keyPath: KeyPath<GlobalStateValues, Value>) -> Value {
         resolvedValues[keyPath: keyPath]
     }
 
@@ -84,7 +84,7 @@ public final class GlobalStateContainer: Sendable {
     ///   - keyPath: The property of ``GlobalStateValues`` that writes the key.
     ///   - value: The value to store.
     /// - Complexity: O(1) on average, plus one read per observer told.
-    public func set<Value: Sendable>(_ keyPath: WritableKeyPath<GlobalStateValues, Value>, to value: Value) {
+    public func set<Value>(_ keyPath: WritableKeyPath<GlobalStateValues, Value>, to value: Value) {
         let keys = GlobalStateValues.keys(writtenBy: keyPath)
         let observers = state.withLock { (state: inout State) -> [Observer] in
             state.values[keyPath: keyPath] = value
@@ -103,7 +103,7 @@ public final class GlobalStateContainer: Sendable {
     ///
     /// - Parameter keyPath: The property of ``GlobalStateValues`` that writes the key.
     /// - Complexity: O(1) on average, plus one read per observer told.
-    public func removeValue<Value: Sendable>(at keyPath: WritableKeyPath<GlobalStateValues, Value>) {
+    public func removeValue<Value>(at keyPath: WritableKeyPath<GlobalStateValues, Value>) {
         let keys = GlobalStateValues.keys(writtenBy: keyPath)
         let (removed, observers) = state.withLock { (state: inout State) -> (Set<ObjectIdentifier>, [Observer]) in
             let removed = keys.filter(state.values.hasOwnValue(for:))
@@ -140,7 +140,7 @@ public final class GlobalStateContainer: Sendable {
     /// - Returns: The observation, which stops when cancelled or released. Keep it while you
     ///   want to be told.
     /// - Complexity: O(*d*), where *d* is the number of ancestors.
-    public func observe<Value: Sendable>(
+    public func observe<Value>(
         _ keyPath: KeyPath<GlobalStateValues, Value> & Sendable,
         onChange: @escaping @Sendable (Value) -> Void
     ) -> GlobalStateObservation {
