@@ -67,6 +67,10 @@ observation.cancel()
 app.set(\.themeName, to: "Light")     // prints nothing
 ```
 
+From async code, ``GlobalStateContainer/values(at:)`` gives the same changes as an asynchronous
+sequence that starts with the current value. Each iteration observes the container until it ends,
+either because its task is cancelled or because its iterator is released.
+
 ## Derive a value
 
 A get-only property on ``GlobalStateValues`` can compute a value from other keys. Read and observe

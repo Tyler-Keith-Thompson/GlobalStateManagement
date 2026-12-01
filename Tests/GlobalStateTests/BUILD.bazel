@@ -20,6 +20,7 @@ swift_library(
     deps = [
         "//Sources/GlobalState",
         "//Tests/GlobalStateManagementTestSupport",
+        "@swiftpkg_afluent//:Afluent",
         "@swiftpkg_dependencyinjection//:DependencyInjection",
         "@swiftpkg_swift_property_based//:PropertyBased",
         "@swiftpkg_swiftprng//:Generators",
@@ -64,6 +65,7 @@ swift_library(
     deps = [
         "//Sources/GlobalState",
         "//Tests/GlobalStateManagementTestSupport",
+        "@swiftpkg_afluent//:Afluent",
         "@swiftpkg_dependencyinjection//:DependencyInjection",
         "@swiftpkg_swift_property_based//:PropertyBased",
         "@swiftpkg_swiftprng//:Generators",

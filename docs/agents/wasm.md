@@ -53,13 +53,16 @@ ends it, such as a service whose completion shuts the group down, and pin the wh
   `just modules` after adding, renaming or deleting one.
 - WASI runs every task on one thread, and a sleep that is cancelled still holds it until its
   deadline. A time limit's timer is such a sleep: the body runs, but the timer then holds the
-  thread for the whole limit, so every `.timeLimit` test reports its limit exceeded. The script
+  thread for the whole limit, so every `.timeLimit` test reports its limit exceeded (except in a
+  target that turns the limit off there, below). The script
   counts only the issues besides those. A test that never returns reports exactly the same, its
   limit exceeded and nothing else, so on WASI a hang looks like a pass. When code may hang only
   there, prove it through an executable (Executables, above), which fails at 60 seconds. Tests run in parallel, so the timers overlap; `--serial`
   (Swift Testing's `--no-parallel`) costs each time-limited test its whole limit. A test that
   cancels a real-clock sleep waits it out the same way, which is one more reason code takes its
-  clock from `Container` and tests advance a `TestClock`.
+  clock from `Container` and tests advance a `TestClock`. A body the timer stalls runs on in a
+  cancelled task, and a cancelled read of an Afluent subject returns nil, so `GlobalStateTests`
+  turns `.timeLimit` into an enabled condition on WASI (`TimeLimitOnWASI.swift`, as Afluent does).
 - Without wasm tail calls, an await that doesn't suspend deepens both stacks. The script links a
   64 MB stack and gives wasmtime a 256 MB one, enough for a 10,000-deep chain of such awaits; a
   deeper one traps or hangs on WASI alone.

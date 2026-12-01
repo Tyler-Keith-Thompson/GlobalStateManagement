@@ -415,5 +415,40 @@
       "SharedRootTests/concurrentTestsReadTheirOwnValue()",
       "SharedRootTests/staticWriteReachesResolvedRoot()"
     ]
+  },
+  "streamstartsatdefault": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ValueStreamTests/currentValueThenWrites()",
+      "ValueStreamTests/eachIterationSubscribesAnew()",
+      "ValueStreamTests/overrideHidesParentWrite()",
+      "ValueStreamTests/removalYieldsInheritedValue()"
+    ]
+  },
+  "streamchangesunsent": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ValueStreamTests/childYieldsParentWrite()",
+      "ValueStreamTests/currentValueThenWrites()",
+      "ValueStreamTests/heldIteratorKeepsObserving()",
+      "ValueStreamTests/overrideHidesParentWrite()",
+      "ValueStreamTests/removalYieldsInheritedValue()"
+    ]
+  },
+  "streamchangesunread": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ValueStreamTests/childYieldsParentWrite()",
+      "ValueStreamTests/currentValueThenWrites()",
+      "ValueStreamTests/heldIteratorKeepsObserving()",
+      "ValueStreamTests/overrideHidesParentWrite()",
+      "ValueStreamTests/removalYieldsInheritedValue()"
+    ]
+  },
+  "streamobservationdropped": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "ValueStreamTests/childYieldsParentWrite()",
+      "ValueStreamTests/currentValueThenWrites()",
+      "ValueStreamTests/heldIteratorKeepsObserving()",
+      "ValueStreamTests/overrideHidesParentWrite()",
+      "ValueStreamTests/removalYieldsInheritedValue()"
+    ]
   }
 }

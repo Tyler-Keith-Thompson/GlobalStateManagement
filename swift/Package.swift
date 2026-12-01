@@ -10,6 +10,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-log", from: "1.17.2"),
         .package(url: "https://github.com/Tyler-Keith-Thompson/DependencyInjection", from: "1.0.30"),
+        .package(url: "https://github.com/Tyler-Keith-Thompson/Afluent", from: "1.1.55"),
         .package(url: "https://github.com/x-sheep/swift-property-based", from: "2.0.1"),
         .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", .upToNextMinor(from: "0.0.1")),
         .package(url: "https://github.com/nalexn/ViewInspector", .upToNextMinor(from: "0.10.5")),

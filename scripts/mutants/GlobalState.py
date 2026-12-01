@@ -8,7 +8,10 @@
 # The subscript is generic over the key's Value, so no other value of that type can stand in for
 # `Key.defaultValue`; `defaulttraps` traps instead of reading the default.
 #
-# Known equivalent mutants (they survive by design): none.
+# Known survivors: none planted. `receiveComplete: { _ = observation }` (keep the observation but
+# never cancel it) would survive: it differs only when a task is cancelled while suspended in
+# `next()` and keeps its iterator afterwards, and no test can order a cancellation into that
+# suspension deterministically; once the iterator is released the observation is cancelled anyway.
 
 TESTS = ["GlobalStateTests", "GlobalStateLoggingTests"]
 
@@ -18,6 +21,7 @@ O = "GlobalStateObservation.swift"
 D = "Container+GlobalStateContainer.swift"
 T = "TestDefaults+GlobalState.swift"
 R = "GlobalStateContainer+SharedRoot.swift"
+S = "GlobalStateContainer+Values.swift"
 
 MUTANTS = [
     Mutant("defaulttraps", V, "return Key.defaultValue", "fatalError()", mode="stmt"),
@@ -56,4 +60,8 @@ MUTANTS = [
     Mutant("notestdefault", T, "TestDefault {\n            Container.globalStateContainer.testValue { GlobalStateContainer() }\n        }", "TestDefaults {}", mode="stmt"),
     Mutant("staticreadfresh", R, "Container.globalStateContainer()[keyPath]", "GlobalStateContainer()[keyPath]"),
     Mutant("staticwritedropped", R, "Container.globalStateContainer().set(keyPath, to: value)", "", mode="stmt"),
+    Mutant("streamstartsatdefault", S, "relay.start { self[keyPath] }", "relay.start { GlobalStateContainer()[keyPath] }"),
+    Mutant("streamchangesunsent", S, "subject.send(read())", "", mode="stmt"),
+    Mutant("streamchangesunread", S, "relay.send { self[keyPath] }", "", mode="stmt"),
+    Mutant("streamobservationdropped", S, "subject.handleEvents(receiveComplete: { observation.cancel() })", "subject.handleEvents(receiveComplete: nil)"),
 ]

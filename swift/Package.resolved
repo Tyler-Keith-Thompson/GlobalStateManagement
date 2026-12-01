@@ -1,6 +1,15 @@
 {
-  "originHash" : "e7e01c0bc8e3be0707324ffef135cfc1478f916e16c7ca2fc356972c83876f9b",
+  "originHash" : "ff0ede50ec2755f30a451ab36c8c5d5a429661d4dd6fc553d79ee3f5ff3adad8",
   "pins" : [
+    {
+      "identity" : "afluent",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Tyler-Keith-Thompson/Afluent",
+      "state" : {
+        "revision" : "49bf06d32293b8ec3e80601c118aa2c358d37ce3",
+        "version" : "1.1.55"
+      }
+    },
     {
       "identity" : "dependencyinjection",
       "kind" : "remoteSourceControl",
