@@ -66,22 +66,32 @@ that any Swift platform can use, with framework support added as separate module
   propagation) decides which container a task sees. Code may also pass a `GlobalStateContainer`
   explicitly or make children of one. Rejected: a task-local of this library's own (a second
   scoping mechanism beside DI's), and explicit passing only (no way to reach state from deep code).
+  Changed on GSM-30 (owner's choice): code may also read and write the
+  shared root without naming a container, through static access on a type of the library's own
+  (`GlobalState[\.key]`), which resolves the same factory, so
+  test isolation (GSM-6) still applies. Nesting (D3) stays: the static access reaches the root that
+  DI resolves, not a store of its own.
 - D6. The core notifies through callbacks: `GlobalStateContainer.observe(_:onChange:)` returns a
   `GlobalStateObservation` that stops on `cancel()` or release (GSM-5). The SwiftUI module builds
   its redraws on them with Observation's `ObservationRegistrar` (GSM-11). Rejected: an
   `AsyncSequence` per key (each consumer needs its own task and a buffering policy, and it can be
   added on top of callbacks later), and `withObservationTracking` in the core (it fires once per
   registration and says nothing about the new value).
+  Changed on GSM-30 (owner: "I don't want Combine but we have Afluent that can do this"): beside the
+  callbacks, the core offers a key's values as an Afluent stream that starts with the current value
+  when subscribed, built on `observe(_:onChange:)`. Combine stays
+  out of the core (N2); the stream is Afluent's, not Combine's.
 - D7. Who may write a value is set by the access level of its property on `GlobalStateValues`. A
   `public internal(set)` property lets every module read the value and only the declaring module
   write it, and a get-only property makes it read-only. Writing is one plain call
   (`container.set(\.key, to:)`) and isn't made awkward on purpose. Rejected: a separate writer
   token or capability type (a second access mechanism beside Swift's own).
-- D8. Every stored value is `Sendable` (`GlobalStateKey.Value: Sendable`), because containers are
-  read and written from any thread. A non-`Sendable` type isn't stored as it is; its owner wraps it
-  in a `Sendable` type of their own (a class holding it behind `Mutex`, say). Rejected: an
-  `@unchecked Sendable` box in the library (it would hide data races from the compiler), and
-  per-container isolation (it needs actors, against N1).
+- D8. Values need not be `Sendable` (changed on GSM-30, the owner's
+  choice). Earlier, `GlobalStateKey.Value: Sendable` was required and a
+  non-`Sendable` type had to be wrapped by its owner; that requirement is dropped. Containers are
+  still read and written from any thread, so the item that drops it says how a non-`Sendable`
+  value stays safe (what the compiler still checks, and what the library promises), without actors
+  (N1).
 - D9. SwiftUI views read values through the library's own property wrapper,
   `@GlobalStateValue(\.key)`. SwiftUI's `EnvironmentValues` carries only the container
   (`globalStateContainer`), not each value (GSM-10). Rejected: bridging each key into
