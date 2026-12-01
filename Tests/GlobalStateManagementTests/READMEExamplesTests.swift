@@ -16,7 +16,7 @@ extension GlobalStateValues {
     }
 }
 
-@Suite("README examples")
+@Suite("README examples", .timeLimit(.minutes(1)))
 struct READMEExamplesTests {
     // The test container stands in for the app's: the README's code runs as written, against a
     // root of this test's own.
@@ -26,6 +26,16 @@ struct READMEExamplesTests {
             GlobalStateContainer.set(\.retryLimit, to: 4)
             #expect(GlobalStateContainer[\.retryLimit] == 4)  // 4, from the shared root
         }
+    }
+
+    @Test("Usage: following a value as it changes")
+    func followValue() async throws {
+        let session = GlobalStateContainer()
+        var limits = session.values(at: \.retryLimit).makeAsyncIterator()
+
+        #expect(try await limits.next() == 3)  // Optional(3), the current value
+        session.set(\.retryLimit, to: 7)
+        #expect(try await limits.next() == 7)  // Optional(7)
     }
 
     @Test("Usage: child containers")

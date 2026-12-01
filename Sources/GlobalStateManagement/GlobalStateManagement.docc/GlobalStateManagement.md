@@ -5,11 +5,15 @@ Global state declared by key, held in nested containers, and read from anywhere,
 ## Overview
 
 Each value has a key, a type with a default, and a computed property on
-``/GlobalState/GlobalStateValues`` that names it by key path. A
-``/GlobalState/GlobalStateContainer`` holds values; a child container reads its parent's until it
-writes its own, and a write never reaches a parent or a sibling. Observers are told when the value
-a container reads changes. `GlobalState` is the core and builds on every Swift platform;
-`GlobalStateUI` lets SwiftUI views read values and redraw when they change.
+``/GlobalState/GlobalStateValues`` that names it by key path. Code reads and writes it from
+anywhere with ``/GlobalState/GlobalStateContainer``'s static members, which use one shared root
+container. Async code follows it with ``/GlobalState/GlobalStateContainer/values(at:)``, a
+sequence that starts with the current value.
+A part of a program that needs its own values makes a child container: it reads its parent's until
+it writes its own, and a write never reaches a parent or a sibling. Keys hold values of any type.
+In tests, `withTestContainer(defaults: .globalState)` gives each test a shared root of its own.
+`GlobalState` is the core and builds on every Swift platform; `GlobalStateUI` lets SwiftUI views
+read values and redraw when they change.
 
 `import GlobalStateManagement` imports every module. Each module also has its own documentation and can be
 imported on its own.
@@ -27,6 +31,16 @@ extension GlobalStateValues {
         set { self[RetryLimitKey.self] = newValue }
     }
 }
+
+GlobalStateContainer.set(\.retryLimit, to: 4)
+print(GlobalStateContainer[\.retryLimit])  // 4, from the shared root
+
+let session = GlobalStateContainer()
+var limits = session.values(at: \.retryLimit).makeAsyncIterator()
+
+print(try await limits.next())  // Optional(3), the current value
+session.set(\.retryLimit, to: 7)
+print(try await limits.next())  // Optional(7)
 
 let app = GlobalStateContainer()
 let checkout = GlobalStateContainer(parent: app)

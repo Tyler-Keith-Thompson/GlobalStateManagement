@@ -1,6 +1,6 @@
 # Keys and Containers
 
-Declare a value, nest containers, override a value for part of a program, and observe it.
+Declare a value, read and write it from anywhere, nest containers, observe a value, and isolate tests.
 
 ## Declare a key
 
@@ -23,6 +23,20 @@ extension GlobalStateValues {
 
 The property's access level controls who may write. Declare it `public internal(set)` and other
 modules can read the value, while only the declaring module can write it.
+
+## Read and write from anywhere
+
+``GlobalStateContainer``'s static members read and write the shared root, the container the
+program's code shares, so code that holds no container still reaches every value:
+
+```swift
+GlobalStateContainer.set(\.themeName, to: "Dark")
+print(GlobalStateContainer[\.themeName])  // Dark
+```
+
+The shared root is the one `Container.globalStateContainer` resolves through DependencyInjection.
+The property's access level still decides who may write: a `public internal(set)` property can't be
+written through the static members from another module.
 
 ## Nest containers
 
@@ -67,9 +81,20 @@ observation.cancel()
 app.set(\.themeName, to: "Light")     // prints nothing
 ```
 
-From async code, ``GlobalStateContainer/values(at:)`` gives the same changes as an asynchronous
-sequence that starts with the current value. Each iteration observes the container until it ends,
-either because its task is cancelled or because its iterator is released.
+## Follow a value from async code
+
+``GlobalStateContainer/values(at:)`` gives the same changes as an asynchronous sequence that starts
+with the current value. Each iteration observes the container until it ends, either because its
+task is cancelled or because its iterator is released.
+
+```swift
+var themes = settings.values(at: \.themeName).makeAsyncIterator()
+print(try await themes.next())  // Optional("Light"), the current value
+app.set(\.themeName, to: "Sepia")
+print(try await themes.next())  // Optional("Sepia")
+```
+
+The stream's values must be `Sendable`, since each one reaches the task that iterates.
 
 ## Derive a value
 
@@ -89,4 +114,24 @@ let darkObservation = child.observe(\.isDarkTheme) { isDark in
 }
 parent.set(\.themeName, to: "Dark")  // prints "Dark: true"
 print(child[\.isDarkTheme])          // true
+```
+
+## Store any value
+
+A key's value may be any type. A container guards its own storage with its lock and hands back a
+copy on every read, so a value type is safe to use wherever it was read. A class stored in a
+container is shared by everyone who reads it, so keep its own state safe across threads, or use it
+on one thread or actor. See ``GlobalStateKey/Value``.
+
+## Isolate tests
+
+Swift Testing runs tests in parallel, so tests that share one root would see each other's writes.
+Pass ``DependencyInjection/TestDefaults/globalState`` to DependencyInjection's `withTestContainer`
+and each test gets a fresh, empty shared root, gone when the test ends:
+
+```swift
+withTestContainer(defaults: .globalState) {
+    GlobalStateContainer.set(\.themeName, to: "Contrast")
+    print(GlobalStateContainer[\.themeName])  // Contrast, in this test alone
+}
 ```

@@ -1,6 +1,7 @@
 // The samples in GlobalState.docc/KeysAndContainers.md, verbatim. Each `print` there is an
 // `#expect` here, or a line recorded and compared, with the value its comment shows.
 
+import DependencyInjection
 import GlobalState
 import Synchronization
 import Testing
@@ -20,7 +21,7 @@ extension GlobalStateValues {
     var isDarkTheme: Bool { themeName == "Dark" }
 }
 
-@Suite("Keys and Containers article")
+@Suite("Keys and Containers article", .timeLimit(.minutes(1)))
 struct KeysAndContainersArticleTests {
     @Test("Nest containers")
     func nestContainers() {
@@ -52,6 +53,35 @@ struct KeysAndContainersArticleTests {
 
         let actual = printed.lines
         #expect(actual == expected)
+    }
+
+    // The test container stands in for the program's: the sample runs as written, against a root
+    // of this test's own.
+    @Test("Read and write from anywhere")
+    func readAndWriteFromAnywhere() {
+        withTestContainer(defaults: .globalState) {
+            GlobalStateContainer.set(\.themeName, to: "Dark")
+            #expect(GlobalStateContainer[\.themeName] == "Dark")  // Dark
+        }
+    }
+
+    @Test("Follow a value from async code")
+    func followValue() async throws {
+        let app = GlobalStateContainer()
+        let settings = GlobalStateContainer(parent: app)
+
+        var themes = settings.values(at: \.themeName).makeAsyncIterator()
+        #expect(try await themes.next() == "Light")  // Optional("Light"), the current value
+        app.set(\.themeName, to: "Sepia")
+        #expect(try await themes.next() == "Sepia")  // Optional("Sepia")
+    }
+
+    @Test("Isolate tests")
+    func isolateTests() {
+        withTestContainer(defaults: .globalState) {
+            GlobalStateContainer.set(\.themeName, to: "Contrast")
+            #expect(GlobalStateContainer[\.themeName] == "Contrast")  // Contrast, in this test alone
+        }
     }
 
     @Test("Derive a value")

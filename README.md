@@ -53,6 +53,17 @@ GlobalStateContainer.set(\.retryLimit, to: 4)
 print(GlobalStateContainer[\.retryLimit])  // 4, from the shared root
 ```
 
+Async code can follow a value as it changes. The stream starts with the current value:
+
+```swift
+let session = GlobalStateContainer()
+var limits = session.values(at: \.retryLimit).makeAsyncIterator()
+
+print(try await limits.next())  // Optional(3), the current value
+session.set(\.retryLimit, to: 7)
+print(try await limits.next())  // Optional(7)
+```
+
 A part of the program that needs its own values makes a child container, which reads its
 parent's until it writes its own:
 
@@ -67,6 +78,11 @@ checkout.set(\.retryLimit, to: 1)
 print(checkout[\.retryLimit])  // 1, checkout's own override
 print(app[\.retryLimit])       // 5, app is unchanged
 ```
+
+In tests, `withTestContainer(defaults: .globalState) { … }` from DependencyInjection gives each
+test a shared root of its own, so tests that run in parallel never see each other's values. Keys
+may hold any type; the [documentation](https://tyler-keith-thompson.github.io/GlobalStateManagement/documentation/)
+covers both.
 
 ## Modules
 
