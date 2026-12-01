@@ -49,6 +49,14 @@ extension GlobalStateValues {
     }
 }
 
+GlobalStateContainer.set(\.retryLimit, to: 4)
+print(GlobalStateContainer[\.retryLimit])  // 4, from the shared root
+```
+
+A part of the program that needs its own values makes a child container, which reads its
+parent's until it writes its own:
+
+```swift
 let app = GlobalStateContainer()
 let checkout = GlobalStateContainer(parent: app)
 

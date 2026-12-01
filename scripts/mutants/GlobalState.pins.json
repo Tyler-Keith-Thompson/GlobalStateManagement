@@ -402,5 +402,18 @@
       "TestIsolationTests/concurrentTestsReadTheirOwnValue()",
       "TestIsolationTests/productionRootOutlivesItsHolders()"
     ]
+  },
+  "staticreadfresh": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "SharedRootTests/concurrentTestsReadTheirOwnValue()",
+      "SharedRootTests/staticReadSeesResolvedRoot()"
+    ]
+  },
+  "staticwritedropped": {
+    "//Tests/GlobalStateTests:GlobalStateTests": [
+      "SharedRootTests/childInheritsStaticWrite()",
+      "SharedRootTests/concurrentTestsReadTheirOwnValue()",
+      "SharedRootTests/staticWriteReachesResolvedRoot()"
+    ]
   }
 }

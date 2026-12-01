@@ -1,6 +1,7 @@
 // The README's examples, verbatim, so the README cannot drift from the code. Each `print` in the
 // README is an `#expect` here, with the value its comment shows.
 
+import DependencyInjection
 import GlobalStateManagement
 import Testing
 
@@ -17,8 +18,18 @@ extension GlobalStateValues {
 
 @Suite("README examples")
 struct READMEExamplesTests {
-    @Test("Usage")
-    func usage() {
+    // The test container stands in for the app's: the README's code runs as written, against a
+    // root of this test's own.
+    @Test("Usage: the shared root")
+    func sharedRoot() {
+        withTestContainer(defaults: .globalState) {
+            GlobalStateContainer.set(\.retryLimit, to: 4)
+            #expect(GlobalStateContainer[\.retryLimit] == 4)  // 4, from the shared root
+        }
+    }
+
+    @Test("Usage: child containers")
+    func childContainers() {
         let app = GlobalStateContainer()
         let checkout = GlobalStateContainer(parent: app)
 

@@ -66,7 +66,7 @@ let targets: [Target] = [
     .target(name: "GlobalStateManagementTestSupport", path: "Tests/GlobalStateManagementTestSupport", exclude: bazelFiles),
 
     .testTarget(name: "GlobalStateTests", dependencies: ["GlobalState", "GlobalStateManagementTestSupport", .product(name: "DependencyInjection", package: "dependencyinjection"), .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], exclude: testExcludes(["BUILD.bazel", "Performance"], wasi: [])),
-    .testTarget(name: "GlobalStateManagementTests", dependencies: ["GlobalStateManagement"], exclude: testExcludes(bazelFiles, wasi: [])),
+    .testTarget(name: "GlobalStateManagementTests", dependencies: ["GlobalStateManagement", .product(name: "DependencyInjection", package: "dependencyinjection")], exclude: testExcludes(bazelFiles, wasi: [])),
     .testTarget(name: "GlobalStateLoggingTests", dependencies: ["GlobalState", .product(name: "Logging", package: "swift-log")], exclude: testExcludes(bazelFiles, wasi: [])),
     .testTarget(name: "GlobalStateUITests", dependencies: ["GlobalStateUI", "GlobalState"] + appleOnly(.product(name: "ViewInspector", package: "viewinspector", condition: .when(platforms: applePlatforms)), .product(name: "SnapshotTesting", package: "swift-snapshot-testing", condition: .when(platforms: applePlatforms)), .product(name: "IssueReportingTestSupport", package: "xctest-dynamic-overlay", condition: .when(platforms: applePlatforms))), exclude: testExcludes(["BUILD.bazel", "__Snapshots__"], wasi: [])),
 

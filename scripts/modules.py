@@ -248,7 +248,7 @@ EXECUTABLES = [
 # holds tests. (name, dependencies)
 TEST_TARGETS = [
     ("GlobalStateTests", ["GlobalState", TEST_SUPPORT, "dependencyinjection/DependencyInjection", "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
-    (f"{PROJECT}Tests", [PROJECT]),
+    (f"{PROJECT}Tests", [PROJECT, "dependencyinjection/DependencyInjection"]),
     # Its own process: swift-log's handler is bootstrapped once per process, before any container
     # logs, which other targets' tests would do first.
     ("GlobalStateLoggingTests", ["GlobalState", "swift-log/Logging"]),

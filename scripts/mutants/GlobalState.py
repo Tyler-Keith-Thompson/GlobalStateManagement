@@ -17,6 +17,7 @@ C = "GlobalStateContainer.swift"
 O = "GlobalStateObservation.swift"
 D = "Container+GlobalStateContainer.swift"
 T = "TestDefaults+GlobalState.swift"
+R = "GlobalStateContainer+SharedRoot.swift"
 
 MUTANTS = [
     Mutant("defaulttraps", V, "return Key.defaultValue", "fatalError()", mode="stmt"),
@@ -53,4 +54,6 @@ MUTANTS = [
     Mutant("productionrootunique", D, ".cached", "Scope.unique", nth=0),
     Mutant("productionrootshared", D, ".cached", "Scope.shared", nth=0),
     Mutant("notestdefault", T, "TestDefault {\n            Container.globalStateContainer.testValue { GlobalStateContainer() }\n        }", "TestDefaults {}", mode="stmt"),
+    Mutant("staticreadfresh", R, "Container.globalStateContainer()[keyPath]", "GlobalStateContainer()[keyPath]"),
+    Mutant("staticwritedropped", R, "Container.globalStateContainer().set(keyPath, to: value)", "", mode="stmt"),
 ]

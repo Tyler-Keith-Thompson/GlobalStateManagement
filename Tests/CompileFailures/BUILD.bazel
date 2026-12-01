@@ -1,0 +1,36 @@
+# Hand-written: sources that must not compile, and a control that must. No Package.swift target
+# holds this directory (tools/compile_failure_test.bzl).
+
+load("//tools:compile_failure_test.bzl", "swift_compile_failure_test")
+load("//tools:swift_rules.bzl", "swift_library")
+
+swift_library(
+    name = "ReadOnlyOutsideKey",
+    testonly = True,
+    srcs = ["ReadOnlyOutsideKey.swift"],
+    module_name = "ReadOnlyOutsideKey",
+    deps = ["//Sources/GlobalState"],
+)
+
+swift_compile_failure_test(
+    name = "StaticWriteOfInternalSetter",
+    size = "small",
+    src = "StaticWriteOfInternalSetter.swift",
+    expected_errors = ["to expected argument type 'WritableKeyPath<GlobalStateValues, String>'"],
+    tags = ["debug-only"],
+    deps = [
+        ":ReadOnlyOutsideKey",
+        "//Sources/GlobalState",
+    ],
+)
+
+swift_compile_failure_test(
+    name = "StaticReadOfInternalSetter",
+    size = "small",
+    src = "StaticReadOfInternalSetter.swift",
+    tags = ["debug-only"],
+    deps = [
+        ":ReadOnlyOutsideKey",
+        "//Sources/GlobalState",
+    ],
+)
